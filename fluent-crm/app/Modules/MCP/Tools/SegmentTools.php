@@ -512,8 +512,9 @@ class SegmentTools
 
         fluentCrmDb()->commit();
 
-        // Fired after commit so listeners never act on a rolled-back delete.
-        do_action(self::deletedHook($kind), $deletedId);
+        // Fired after commit so listeners never act on a rolled-back delete. The deleted model
+        // rides along (as in the REST controllers) so listeners such as the audit log keep its title.
+        do_action(self::deletedHook($kind), $deletedId, $row);
 
         MCPHelper::flushSegmentRefCache();
 
@@ -645,7 +646,7 @@ class SegmentTools
             foreach ($fromRows as $fromRow) {
                 $fromId = (int) $fromRow->id;
                 $fromRow->delete();
-                $deferredDeletedIds[] = $fromId;
+                $deferredDeletedIds[$fromId] = $fromRow;
             }
         } catch (\Throwable $e) {
             fluentCrmDb()->rollBack();
@@ -654,8 +655,8 @@ class SegmentTools
 
         fluentCrmDb()->commit();
 
-        foreach ($deferredDeletedIds as $fromId) {
-            do_action(self::deletedHook($kind), $fromId);
+        foreach ($deferredDeletedIds as $fromId => $fromRow) {
+            do_action(self::deletedHook($kind), $fromId, $fromRow);
         }
 
         MCPHelper::flushSegmentRefCache();

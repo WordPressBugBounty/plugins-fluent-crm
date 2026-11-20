@@ -60,6 +60,10 @@ class ImporterController extends Controller
             ]
         ]);
 
+        if (!Helper::isWpUserImportEnabled()) {
+            unset($drivers['users']);
+        }
+
         if (defined('FLUENTCART_VERSION')) {
             $drivers['fluent_cart'] = [
                 'label'    => __('FluentCart', 'fluent-crm'),

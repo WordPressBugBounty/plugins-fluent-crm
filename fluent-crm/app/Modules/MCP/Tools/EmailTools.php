@@ -275,15 +275,41 @@ class EmailTools
             'applied'  => [
                 'is_transactional' => $isTransactional,
                 'disable_footer'   => $disableFooter,
-                'from'             => self::formatAddress($fromName, $fromEmail),
-                'reply_to'         => self::formatAddress($replyToName, $replyToEmail),
-            ],
+            ] + self::appliedSender($settings['mailer_settings'], true),
         ];
     }
 
     /**
-     * Render a "Display Name <addr>" string.
+     * The From and Reply-To an email leaves with, for `applied`, read from the headers the
+     * send itself builds (Helper::getMailHeadersFromSettings()).
+     *
+     * A queued email that carries neither header gets the site's when it is sent
+     * (CampaignEmail::getMailHeader()); a test send does not. A mail that leaves with no
+     * From header gets the mailer's sender, not FluentCRM's.
+     *
+     * @param array $mailer mailer_settings of the email
+     * @param bool  $queued true for an email sent through the queue, false for a direct test send or preview
+     * @return array{from: string, reply_to: string}
      */
+    private static function appliedSender($mailer, $queued)
+    {
+        $headers = Helper::getMailHeadersFromSettings((array) $mailer);
+        if ($queued && empty($headers['From']) && empty($headers['Reply-To'])) {
+            $headers = Helper::getMailHeadersFromSettings([]);
+        }
+
+        $from = (string) Arr::get($headers, 'From', '');
+        if ($from === '') {
+            $mailerSender = MCPHelper::mailerSender();
+            $from = self::formatAddress($mailerSender['from_name'], $mailerSender['from_email']);
+        }
+
+        return [
+            'from'     => $from,
+            'reply_to' => (string) Arr::get($headers, 'Reply-To', ''),
+        ];
+    }
+
     private static function formatAddress($name, $email)
     {
         $email = trim((string) $email);
@@ -472,12 +498,10 @@ class EmailTools
 
         $headers = Helper::getMailHeadersFromSettings(Arr::get($settings, 'mailer_settings', []));
 
-        $mailer  = Arr::get($settings, 'mailer_settings', []);
         $applied = [
             'is_transactional' => Arr::get($settings, 'is_transactional', 'no'),
             'disable_footer'   => Arr::get($settings, 'footer_settings.disable_footer', 'no'),
-            'from'             => self::formatAddress(Arr::get($mailer, 'from_name', ''), Arr::get($mailer, 'from_email', '')),
-            'reply_to'         => self::formatAddress(Arr::get($mailer, 'reply_to_name', ''), Arr::get($mailer, 'reply_to_email', '')),
+        ] + self::appliedSender(Arr::get($settings, 'mailer_settings', []), false) + [
             'design_template'  => $designTemplate,
         ];
 
@@ -609,7 +633,12 @@ class EmailTools
 
         remove_action('wp_mail_failed', $mailErrorListener, 10);
 
-        $sent = $result !== false && empty($mailErrors);
+        // A refusal by the mailer (a host turned sending off) is not a send.
+        if (is_wp_error($result)) {
+            $mailErrors[] = $result->get_error_message();
+        }
+
+        $sent = $result !== false && !is_wp_error($result) && empty($mailErrors);
 
         // rendered_against identity is shown only to callers with contact-read.
         $renderedAgainst = PermissionManager::currentUserCan('fcrm_read_contacts')

@@ -65,6 +65,8 @@ class FluentCRMDBMigrator
         \FluentCrmMigrations\Terms::migrate();
         \FluentCrmMigrations\TermRelations::migrate();
 
+        // fc_audit_logs is created when a site turns the audit log on (SettingsController).
+
         do_action('fluentcrm_after_db_migrate');
 
         update_option('_fluentcrm_db_version', FLUENTCRM_DB_VERSION);

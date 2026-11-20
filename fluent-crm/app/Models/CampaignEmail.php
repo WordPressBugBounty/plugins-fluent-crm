@@ -483,7 +483,7 @@ class CampaignEmail extends Model
             FLUENTCRM_EXTERNAL_URL_PARAM => 1,
             'route'                      => 'email_preview',
             '_e_hash'                    => $this->email_hash
-        ], site_url('/'));
+        ], Helper::getSiteUrl('/'));
         $email_body = str_replace(['##web_preview_url##', '{{crm_global_email_footer}}', '{{crm_preheader_text}}'], [$preViewUrl, $footerText, $preHeader], $email_body);
 
 
@@ -608,7 +608,7 @@ class CampaignEmail extends Model
                     FLUENTCRM_EXTERNAL_URL_PARAM => 1,
                     'route'                      => 'email_preview',
                     '_e_hash'                    => $this->email_hash
-                ], site_url('/'));
+                ], Helper::getSiteUrl('/'));
                 $footerText = str_replace('##web_preview_url##', $preViewUrl, $footerText);
                 $emailFooterConfig['footer_content'] = $footerText;
             }
@@ -686,7 +686,7 @@ class CampaignEmail extends Model
             FLUENTCRM_EXTERNAL_URL_PARAM => 1,
             'route'                      => 'email_preview',
             '_e_hash'                    => $this->email_hash
-        ], site_url('/'));
+        ], Helper::getSiteUrl('/'));
         $content = str_replace(['##web_preview_url##', '{{crm_global_email_footer}}', '{{crm_preheader_text}}'], [$preViewUrl, $footerText, $preHeader], $content);
 
         if (Str::contains($content, ['##crm.', '{{crm'])) {

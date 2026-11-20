@@ -233,10 +233,7 @@ class MailChimpMigrator extends BaseMigrator
                 continue;
             }
 
-            $created_at = gmdate('Y-m-d H:i:s');
-            if (!empty($subscriber['timestamp_signup'])) {
-                $created_at = gmdate('Y-m-d H:i:s', strtotime($subscriber['timestamp_signup']));
-            }
+            $created_at = $this->contactCreatedAt(Arr::get($subscriber, 'timestamp_signup'));
 
             $data = [
                 'email'      => $subscriber['email_address'],

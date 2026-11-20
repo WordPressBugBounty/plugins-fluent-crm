@@ -27,6 +27,16 @@ class CampaignTools
         $statuses = (array) ($params['statuses'] ?? []);
         $statuses = array_values(array_filter(array_map('sanitize_key', $statuses)));
 
+        // Refused, not dropped: an unknown status would otherwise read as "no such campaigns".
+        $knownStatuses = array_merge(ContextTools::campaignStatuses(), ContextTools::oneOffStatuses());
+        $unknownStatuses = array_values(array_diff($statuses, $knownStatuses));
+        if ($unknownStatuses) {
+            return MCPHelper::error('invalid_param', 'statuses contains values that are not campaign statuses.', [
+                'unknown' => $unknownStatuses,
+                'allowed' => array_values(array_unique($knownStatuses)),
+            ]);
+        }
+
         // All fc_campaigns columns. orderBy() throws on an invalid column name.
         $allowedSortBy = [
             'id', 'parent_id', 'type', 'title', 'available_urls', 'slug',
@@ -101,9 +111,10 @@ class CampaignTools
             return MCPHelper::error('not_found', 'Campaign not found', ['campaign_id' => $campaignId]);
         }
 
-        $bodyFormat = $params['body_format'] ?? 'both';
+        // Text by default: the HTML of a designed email is several times its readable text.
+        $bodyFormat = $params['body_format'] ?? 'text';
         if (!in_array($bodyFormat, ['text', 'html', 'both'], true)) {
-            $bodyFormat = 'both';
+            $bodyFormat = 'text';
         }
 
         if ($campaign->type === 'custom_email_campaign') {
@@ -125,19 +136,42 @@ class CampaignTools
 
         $recipients = self::recipientsForOutput($settings, 'subscribers');
         $recipientsExcluded = self::recipientsForOutput($settings, 'excludedSubscribers');
-        $recipients = [
+        $recipients = array_filter([
             'lists'         => $recipients['lists'],
             'tags'          => $recipients['tags'],
+            'pairs'         => $recipients['pairs'],
             'exclude_lists' => $recipientsExcluded['lists'],
             'exclude_tags'  => $recipientsExcluded['tags'],
-        ];
+            'exclude_pairs' => $recipientsExcluded['pairs'],
+        ], function ($value, $key) {
+            // pairs appear only when the campaign has any.
+            return $value || !in_array($key, ['pairs', 'exclude_pairs'], true);
+        }, ARRAY_FILTER_USE_BOTH);
+        if (isset($recipients['pairs']) || isset($recipients['exclude_pairs'])) {
+            $recipients['note'] = 'pairs / exclude_pairs: contacts that are in the list AND have the tag. lists and tags each match on their own.';
+        }
 
         $audienceType = $settings['sending_filter'] ?? 'list_tag';
         if ($audienceType !== 'list_tag') {
+            // Stored lists and tags are leftovers of an earlier audience, which the send ignores.
+            $recipients = ['lists' => [], 'tags' => [], 'exclude_lists' => [], 'exclude_tags' => []];
+            $where = '';
+            if ($audienceType === 'advanced_filters') {
+                $recipients['advanced_filters'] = array_values(array_filter((array) ($settings['advanced_filters'] ?? [])));
+                $where = ' (recipients.advanced_filters: subscribed contacts that match every condition of any one group)';
+            } elseif ($audienceType === 'dynamic_segment') {
+                $recipients['dynamic_segment'] = self::dynamicSegmentForOutput($settings['dynamic_segment'] ?? []);
+                $where = ' (recipients.dynamic_segment)';
+            }
             $recipients['note'] = sprintf(
-                "Not used: this campaign's audience is '%s', set in the FluentCRM admin. Setting recipients through upsert-campaign switches it to these tags and lists.",
-                $audienceType
+                "lists and tags are not used: this campaign's audience is '%s', set in the FluentCRM admin%s. Setting recipients through upsert-campaign switches it to tags and lists.",
+                $audienceType,
+                $where
             );
+        } elseif (self::targetsAllContacts($settings['subscribers'] ?? [])) {
+            // An {list: all, tag: all} pair has no list or tag to show.
+            $recipients['all_contacts'] = true;
+            $recipients['note'] = 'All subscribed contacts, less the exclusions: the audience is every list and every tag.';
         }
 
         $sentStatuses = ['archived', 'working', 'paused'];
@@ -156,6 +190,8 @@ class CampaignTools
             'settings'          => self::settingsForOutput($settings),
             'audience_type'     => $audienceType,
             'recipients'        => $recipients,
+            // Contacts the campaign was queued for; 0 until it is scheduled.
+            'recipients_count'  => (int) $campaign->recipients_count,
             'scheduled_at'      => MCPHelper::toIso8601($campaign->scheduled_at),
             'scheduled_at_resolved' => MCPHelper::formatScheduledAtDual($campaign->scheduled_at),
             'sent_at'           => $sentAt,
@@ -240,18 +276,25 @@ class CampaignTools
     }
 
     /**
-     * Convert stored [{list, tag}] recipient pairs into {lists, tags} for output.
-     * 'all' is a wildcard and is omitted.
+     * Convert stored [{list, tag}] recipient rows into {lists, tags, pairs} for output.
+     * 'all' is a wildcard and is omitted. A row that names both a list and a tag means
+     * "in the list AND has the tag": it goes to pairs, since listing its two halves under
+     * lists and tags would read as either one.
      */
     private static function recipientsForOutput($settings, $key)
     {
         $items = $settings[$key] ?? [];
         if (!is_array($items)) {
-            return ['lists' => [], 'tags' => []];
+            return ['lists' => [], 'tags' => [], 'pairs' => []];
         }
 
         $listIds = [];
         $tagIds  = [];
+        $pairIds = [];
+
+        $specific = function ($id) {
+            return $id !== null && $id !== '' && $id !== 'all' && is_numeric($id);
+        };
 
         foreach ($items as $item) {
             if (!is_array($item)) {
@@ -259,10 +302,11 @@ class CampaignTools
             }
             $listId = $item['list'] ?? null;
             $tagId  = $item['tag'] ?? null;
-            if ($listId !== null && $listId !== '' && $listId !== 'all' && is_numeric($listId)) {
+            if ($specific($listId) && $specific($tagId)) {
+                $pairIds[] = [(int) $listId, (int) $tagId];
+            } elseif ($specific($listId)) {
                 $listIds[(int) $listId] = true;
-            }
-            if ($tagId !== null && $tagId !== '' && $tagId !== 'all' && is_numeric($tagId)) {
+            } elseif ($specific($tagId)) {
                 $tagIds[(int) $tagId] = true;
             }
         }
@@ -280,7 +324,54 @@ class CampaignTools
             }
         }
 
-        return ['lists' => $listsOut, 'tags' => $tagsOut];
+        $pairsOut = [];
+        if ($pairIds) {
+            $listTitles = \FluentCrm\App\Models\Lists::whereIn('id', array_column($pairIds, 0))->pluck('title', 'id')->toArray();
+            $tagTitles  = \FluentCrm\App\Models\Tag::whereIn('id', array_column($pairIds, 1))->pluck('title', 'id')->toArray();
+            foreach ($pairIds as list($listId, $tagId)) {
+                $pairsOut[] = [
+                    'list' => ['id' => $listId, 'title' => $listTitles[$listId] ?? null],
+                    'tag'  => ['id' => $tagId, 'title' => $tagTitles[$tagId] ?? null],
+                ];
+            }
+        }
+
+        return ['lists' => $listsOut, 'tags' => $tagsOut, 'pairs' => $pairsOut];
+    }
+
+    /**
+     * Whether stored [{list, tag}] pairs include the "all lists, all tags" wildcard.
+     */
+    private static function targetsAllContacts($items)
+    {
+        foreach ((array) $items as $item) {
+            if (is_array($item) && ($item['list'] ?? null) === 'all' && ($item['tag'] ?? null) === 'all') {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The dynamic segment a campaign sends to: its id, slug and, when its provider is active, title.
+     */
+    private static function dynamicSegmentForOutput($segment)
+    {
+        $segment = (array) $segment;
+        $slug = sanitize_key((string) ($segment['slug'] ?? ''));
+        $out = [
+            'id'   => (int) ($segment['id'] ?? 0),
+            'slug' => $slug,
+        ];
+
+        if ($slug) {
+            $details = apply_filters('fluentcrm_dynamic_segment_' . $slug, [], $out['id'], []);
+            if (is_array($details) && !empty($details['title'])) {
+                $out['title'] = (string) $details['title'];
+            }
+        }
+
+        return $out;
     }
 
     private static function settingsForOutput($settings)
@@ -288,13 +379,25 @@ class CampaignTools
         return [
             'mailer_settings'  => $settings['mailer_settings'] ?? new \stdClass(),
             'is_transactional' => $settings['is_transactional'] ?? 'no',
-            'click_tracker'    => $settings['click_tracker'] ?? 'yes',
-            'open_tracker'     => $settings['open_tracker'] ?? 'yes',
+            'click_tracker'    => self::trackerFlag($settings['click_tracker'] ?? 'yes'),
+            'open_tracker'     => self::trackerFlag($settings['open_tracker'] ?? 'yes'),
         ];
     }
 
     /**
-     * Campaign revenue. Meta is shaped ['orderIds' => [...], 'usd' => 12450, 'eur' => 600].
+     * A tracking setting as "yes", "no" or "anonymous". Older screens stored booleans.
+     */
+    private static function trackerFlag($value)
+    {
+        if (is_bool($value)) {
+            return $value ? 'yes' : 'no';
+        }
+        return (string) $value;
+    }
+
+    /**
+     * Campaign revenue in major units (12.5 = 12.50), as the admin shows it. Meta holds cents,
+     * shaped ['orderIds' => [...], 'usd' => 12450, 'eur' => 600].
      */
     private static function campaignRevenue($campaign)
     {
@@ -312,7 +415,7 @@ class CampaignTools
             if ($key === 'orderIds' || !is_numeric($value)) {
                 continue;
             }
-            $byCurrency[strtoupper((string) $key)] = (float) $value;
+            $byCurrency[strtoupper((string) $key)] = round(((float) $value) / 100, 2);
         }
 
         // First currency is the headline; the rest stay in by_currency.
@@ -456,6 +559,18 @@ class CampaignTools
             return $sanitizedSettings;
         }
         $params['settings'] = $sanitizedSettings;
+
+        // get-campaign returns the readable text by default. Saved back as the body, that text
+        // would replace the email's HTML and its design with it, so it is refused before any write.
+        if (!$isNew && isset($params['email_body']) && is_string($params['email_body'])
+            && trim($params['email_body']) !== ''
+            && !preg_match('/<[a-zA-Z!]/', $params['email_body'])
+            && preg_match('/<[a-zA-Z!]/', (string) $campaign->email_body)
+        ) {
+            return MCPHelper::error('invalid_param', 'email_body is plain text, but this campaign\'s email is HTML: saving it would remove the email\'s design. Nothing was changed.', [
+                'next_step' => 'Call get-campaign with body_format="html", edit body_html and send that as email_body. body_text is the readable text only. To replace the email with plain text on purpose, wrap the text in <p> tags.',
+            ]);
+        }
 
         $titleConflictWarning = null;
         if ($isNew) {
@@ -865,6 +980,10 @@ class CampaignTools
             return MCPHelper::error('validation_failed', 'No recipients found for this campaign');
         }
 
+        // The transition below resets recipients_count to 0 until the queue is built; keep the
+        // real count for the scheduled/send-now hooks (the audit log records it).
+        $recipientsCount = (int) $campaign->recipients_count;
+
         // Same transition the controller applies.
         $settings = is_array($campaign->settings) ? $campaign->settings : (array) Helper::safeUnserialize($campaign->settings);
 
@@ -926,9 +1045,9 @@ class CampaignTools
         fluentcrm_update_campaign_meta($campaign->id, '_campaign_sent_by', get_current_user_id());
 
         if ($scheduleAt) {
-            do_action('fluent_crm/campaign_scheduled', $campaign, $campaign->scheduled_at);
+            do_action('fluent_crm/campaign_scheduled', $campaign, $campaign->scheduled_at, $recipientsCount);
         } else {
-            do_action('fluent_crm/campaign_set_send_now', $campaign);
+            do_action('fluent_crm/campaign_set_send_now', $campaign, $recipientsCount);
         }
 
         return [
@@ -974,18 +1093,9 @@ class CampaignTools
             ];
         }
 
-        $campaign->status = 'draft';
+        // Same transition as REST unSchedule (and its audit hook); MCP also clears the old time.
         $campaign->scheduled_at = null;
-        $campaign->save();
-
-        // Only unsent emails are removed; sent history is never deleted here.
-        \FluentCrm\App\Models\CampaignEmail::where('campaign_id', $campaign->id)
-            ->whereNotIn('status', \FluentCrm\App\Models\CampaignEmail::STARTED_STATUSES)
-            ->delete();
-        \FluentCrm\App\Models\CampaignEmail::withoutGlobalScope('type')
-            ->where('campaign_id', $campaign->id)
-            ->whereIn('status', ['scheduled', 'scheduling'])
-            ->delete();
+        $campaign->unscheduleSending();
 
         return [
             'ok'              => true,
@@ -1003,11 +1113,7 @@ class CampaignTools
                 'status' => $campaign->status,
             ]);
         }
-        $campaign->status = 'paused';
-        $campaign->save();
-        \FluentCrm\App\Models\CampaignEmail::where('campaign_id', $campaign->id)
-            ->whereIn('status', ['scheduled', 'pending', 'scheduling'])
-            ->update(['status' => 'paused']);
+        $campaign->pauseSending();
 
         return [
             'ok'              => true,
@@ -1025,14 +1131,8 @@ class CampaignTools
                 'status' => $campaign->status,
             ]);
         }
-        $campaign->status = 'working';
-        $campaign->save();
-        \FluentCrm\App\Models\CampaignEmail::where('campaign_id', $campaign->id)
-            ->where('status', 'paused')
-            ->update([
-                'status'       => 'scheduled',
-                'scheduled_at' => current_time('mysql'),
-            ]);
+        // Shared transition and audit hook; MCP keeps its contract of making every held email due now.
+        $campaign->resumeSending(true);
 
         return [
             'ok'              => true,
@@ -1096,12 +1196,7 @@ class CampaignTools
             return MCPHelper::error('forbidden', 'Deleting campaigns requires fcrm_manage_email_delete');
         }
 
-        $campaignId = (int) $campaign->id;
-        if (method_exists($campaign, 'deleteCampaignData')) {
-            $campaign->deleteCampaignData();
-        }
-        $campaign->delete();
-        do_action('fluent_crm/campaign_deleted', $campaignId);
+        $campaignId = $campaign->deleteWithData();
 
         return [
             'ok'         => true,

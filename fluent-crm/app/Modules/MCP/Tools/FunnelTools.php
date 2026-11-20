@@ -3,6 +3,7 @@
 namespace FluentCrm\App\Modules\MCP\Tools;
 
 use FluentCrm\App\Models\Funnel;
+use FluentCrm\App\Models\FunnelMetric;
 use FluentCrm\App\Models\FunnelSequence;
 use FluentCrm\App\Models\FunnelSubscriber;
 use FluentCrm\App\Modules\MCP\Helpers\MCPHelper;
@@ -378,7 +379,9 @@ class FunnelTools
     }
 
     /**
-     * Recursively replace body fields with a marker pointing at include_bodies.
+     * Recursively replace body fields with a marker pointing at include_bodies, and drop the
+     * email design settings (template_config, footer_settings): colors, fonts and paddings that
+     * say nothing about what the automation does and are most of an email step's size.
      */
     private static function stripBodyFields($value)
     {
@@ -386,6 +389,7 @@ class FunnelTools
         if (!is_array($value)) {
             return $value;
         }
+        unset($value['template_config'], $value['footer_settings']);
         foreach ($value as $k => $v) {
             if (is_string($k) && in_array($k, $bodyKeys, true) && is_string($v)) {
                 $len = strlen($v);
@@ -399,25 +403,88 @@ class FunnelTools
         return $value;
     }
 
+    /**
+     * Per-step numbers for get-automation: one row for every step, in run order.
+     *
+     * `reached` counts the contacts that ran the step (fc_funnel_metrics). Rows marked skipped
+     * are reported apart as `skipped`; the admin report adds the two together. `total` counts the contacts whose most recent step it is, whatever their status,
+     * so the last step also holds everyone who completed; `in_progress` is the part of `total`
+     * still in the automation (active or waiting), which is where contacts are now.
+     * A step nobody is at gets 0, not no row.
+     */
     private static function buildStepReport($funnel)
     {
-        $stepCounts = FunnelSubscriber::where('funnel_id', $funnel->id)
-            ->select(['last_sequence_id'])
+        $lastStepCounts = [];
+        $inProgressCounts = [];
+        $rows = FunnelSubscriber::where('funnel_id', $funnel->id)
+            ->select(['last_sequence_id', 'status'])
             ->selectRaw('COUNT(id) as total')
             ->groupBy('last_sequence_id')
+            ->groupBy('status')
             ->get();
-
-        $steps = [];
-        foreach ($stepCounts as $row) {
-            if (!$row->last_sequence_id) {
+        foreach ($rows as $row) {
+            $stepId = (int) $row->last_sequence_id;
+            if (!$stepId) {
                 continue;
             }
+            $lastStepCounts[$stepId] = ($lastStepCounts[$stepId] ?? 0) + (int) $row->total;
+            if (in_array($row->status, ['active', 'waiting'], true)) {
+                $inProgressCounts[$stepId] = ($inProgressCounts[$stepId] ?? 0) + (int) $row->total;
+            }
+        }
+
+        // A metric row marked "skipped" is a step the contact was moved past without running it:
+        // a goal passed by Advance to Step, or an action that had nothing to do.
+        $reachedCounts = [];
+        $skippedCounts = [];
+        $rows = FunnelMetric::where('funnel_id', $funnel->id)
+            ->select(['sequence_id', 'status'])
+            ->selectRaw('COUNT(id) as total')
+            ->groupBy('sequence_id')
+            ->groupBy('status')
+            ->get();
+        foreach ($rows as $row) {
+            $stepId = (int) $row->sequence_id;
+            if ($row->status === 'skipped') {
+                $skippedCounts[$stepId] = ($skippedCounts[$stepId] ?? 0) + (int) $row->total;
+            } else {
+                $reachedCounts[$stepId] = ($reachedCounts[$stepId] ?? 0) + (int) $row->total;
+            }
+        }
+
+        $steps = [];
+        $stepIds = FunnelSequence::where('funnel_id', $funnel->id)->orderBy('sequence', 'ASC')->pluck('id')->toArray();
+        foreach ($stepIds as $stepId) {
+            $stepId = (int) $stepId;
+            $step = [
+                'step_id'     => $stepId,
+                'reached'     => $reachedCounts[$stepId] ?? 0,
+                'total'       => $lastStepCounts[$stepId] ?? 0,
+                'in_progress' => $inProgressCounts[$stepId] ?? 0,
+            ];
+            if (!empty($skippedCounts[$stepId])) {
+                $step['skipped'] = $skippedCounts[$stepId];
+            }
+            $steps[] = $step;
+            unset($lastStepCounts[$stepId]);
+        }
+
+        // Contacts whose most recent step was deleted from the automation since.
+        foreach ($lastStepCounts as $stepId => $total) {
             $steps[] = [
-                'step_id'  => (int) $row->last_sequence_id,
-                'total'    => (int) $row->total,
+                'step_id'     => $stepId,
+                'reached'     => $reachedCounts[$stepId] ?? 0,
+                'total'       => $total,
+                'in_progress' => $inProgressCounts[$stepId] ?? 0,
+                'removed'     => true,
             ];
         }
-        return ['steps' => $steps];
+
+        return [
+            'entered' => (int) FunnelSubscriber::where('funnel_id', $funnel->id)->distinct()->count('subscriber_id'),
+            'steps'   => $steps,
+            'note'    => 'entered: contacts ever enrolled. Per step, reached: contacts that ran the step; skipped (only when above 0): contacts moved past the step without running it, which the admin report counts together with reached; total: contacts whose most recent step it is, in any status (in progress, completed, cancelled), so the last step includes everyone who completed; in_progress: the part of total still in the automation, waiting for the next step. removed: the step was deleted from the automation.',
+        ];
     }
 
     private static function inProgressCount($funnelId)
@@ -460,10 +527,12 @@ class FunnelTools
         }
 
         $allowedStatuses = ['active', 'waiting', 'completed', 'cancelled', 'skipped'];
-        $statuses = (array) ($params['statuses'] ?? ['active']);
+        // In progress, as list-automations counts it: a contact held at a required goal is "waiting", not "active".
+        $inProgress = ['active', 'waiting'];
+        $statuses = (array) ($params['statuses'] ?? $inProgress);
         $statuses = array_values(array_intersect(array_map('sanitize_key', $statuses), $allowedStatuses));
         if (!$statuses) {
-            $statuses = ['active'];
+            $statuses = $inProgress;
         }
 
         MCPHelper::paginationFromInput($params);
@@ -514,7 +583,7 @@ class FunnelTools
     }
 
     // -----------------------------------------------------------------
-    // Write: update-contact-automation-status
+    // Write: update-funnel-subscriber
     // -----------------------------------------------------------------
 
     public static function updateContactAutomationStatus($params)

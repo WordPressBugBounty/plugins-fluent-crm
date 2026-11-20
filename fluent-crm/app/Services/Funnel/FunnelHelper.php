@@ -468,7 +468,11 @@ class FunnelHelper
 
         PrivilegedSteps::assertCanSave($sequences, (int)$funnelId);
 
-        $funnelSettings = \json_decode(Arr::get($data, 'funnel_settings'), true);
+        // The editor sends a JSON string; a REST client posting a JSON body sends an array.
+        $funnelSettings = Arr::get($data, 'funnel_settings');
+        if (is_string($funnelSettings)) {
+            $funnelSettings = \json_decode($funnelSettings, true);
+        }
         $funnelConditions = Arr::get($data, 'conditions');
         if (is_string($funnelConditions)) {
             $funnelConditions = \json_decode($funnelConditions, true);
@@ -1364,13 +1368,20 @@ class FunnelHelper
             return $userId;
         }
 
-        if (!$password) {
+        $passwordGenerated = !$password;
+
+        if ($passwordGenerated) {
             $password = wp_generate_password(8);
         }
 
         $userId = wp_create_user(sanitize_user($subscriber->email), $password, $subscriber->email);
         if (is_wp_error($userId)) {
             return $userId;
+        }
+
+        // Tells WordPress, and plugins that read it, that nobody chose this password.
+        if ($passwordGenerated) {
+            update_user_option($userId, 'default_password_nag', true, true);
         }
 
         if (!$role) {

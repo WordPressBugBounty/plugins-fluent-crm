@@ -275,8 +275,18 @@ function fluentcrm_update_option($optionName, $value)
         ->where('object_type', 'option')
         ->first();
     if ($option) {
+        $previous = $option->value;
         $option->value = $value;
         $option->save();
+
+        /**
+         * Fires after a FluentCRM option (stored in fc_meta) is saved.
+         *
+         * @param string $optionName
+         * @param mixed  $value
+         * @param mixed  $previous Null for a new option.
+         */
+        do_action('fluent_crm/option_updated', $optionName, $value, $previous);
 
         if ($optionName == 'user_syncing_settings') {
             do_action('fluent_crm/sync_subscriber_delete_setting', 'general_settings', $value['delete_contact_on_user_delete']);
@@ -290,6 +300,8 @@ function fluentcrm_update_option($optionName, $value)
         'value'       => $value,
         'object_type' => 'option'
     ]);
+
+    do_action('fluent_crm/option_updated', $optionName, $value, null);
 
     return $model->id;
 }
@@ -842,7 +854,12 @@ function fluentcrmGravatar($email, $name = '')
     $fallbackEnabled = $complianceSettings['gravatar_fallback'] == 'yes' ? true : false;
 
     if (!$gravatarEnabled) {
-        return apply_filters('fluent_crm/default_avatar', FLUENTCRM_PLUGIN_URL . 'assets/images/avatar.png', $email);
+        $avatar = FLUENTCRM_PLUGIN_URL . 'assets/images/avatar.png';
+        // Upgrade only: plugin URLs drop to http in cron, but an https CDN URL must not be downgraded.
+        if (\FluentCrm\App\Services\Helper::shouldForceHttps()) {
+            $avatar = set_url_scheme($avatar, 'https');
+        }
+        return apply_filters('fluent_crm/default_avatar', $avatar, $email);
     }
 
     $hash = md5(strtolower(trim($email)));
@@ -1220,7 +1237,7 @@ function fluentcrm_menu_url_base($ext = '')
      *
      * @param string The base URL for the FluentCRM admin menu.
      */
-    $url = apply_filters('fluent_crm/menu_url_base', admin_url('admin.php?page=fluentcrm-admin#/'));
+    $url = apply_filters('fluent_crm/menu_url_base', \FluentCrm\App\Services\Helper::getAdminUrl('admin.php?page=fluentcrm-admin#/'));
     if ($ext) {
         $url .= $ext;
     }
@@ -1238,7 +1255,7 @@ function fluent_crm_menu_url_base_new($ext = '')
      *
      * @param string The base URL for the FluentCRM admin menu.
      */
-    $url = apply_filters('fluent_crm/new_menu_url_base', admin_url('admin.php?page=fluent-crm-v3#/'));
+    $url = apply_filters('fluent_crm/new_menu_url_base', \FluentCrm\App\Services\Helper::getAdminUrl('admin.php?page=fluent-crm-v3#/'));
     if ($ext) {
         $url .= $ext;
     }
@@ -1532,7 +1549,7 @@ function fluentcrm_queue_on_background($callbackName, $payload)
         'sslverify' => apply_filters('fluent_crm/https_local_ssl_verify', false),
     );
 
-    $url = add_query_arg(['action' => 'fluentcrm_callback_for_background'], admin_url('admin-ajax.php'));
+    $url = add_query_arg(['action' => 'fluentcrm_callback_for_background'], \FluentCrm\App\Services\Helper::getLoopbackUrl());
     wp_remote_post(esc_url_raw($url), $args);
     return true;
 }

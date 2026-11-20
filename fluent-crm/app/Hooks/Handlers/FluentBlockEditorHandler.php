@@ -1447,6 +1447,8 @@ class FluentBlockEditorHandler
             'modules'                 => [
                 'hasWooCommerce'    => defined('WC_PLUGIN_FILE'),
                 'hasFluentCampaign' => defined('FLUENTCAMPAIGN'),
+                // Older Pro releases silently ignore offset, so only expose a supported control.
+                'hasPostOffset'     => method_exists('FluentCampaign\\App\\Services\\PostParser\\LatestPost', 'applyPostOffset'),
                 'hasFluentCart'     => defined('FLUENTCART_VERSION')
             ],
             'endpoints'               => [
@@ -1880,11 +1882,12 @@ class FluentBlockEditorHandler
     }
 
     /**
-     * Return the allowed blocks array for the editor.
+     * Return the allowed blocks array for the editor. Public so the MCP server can tell an
+     * AI agent which blocks an email may use (EmailBlocks::allowedBlocks()).
      *
      * @return array
      */
-    private function getAllowedBlocks()
+    public function getAllowedBlocks()
     {
         $allowedBlocks = [
             'core/block',

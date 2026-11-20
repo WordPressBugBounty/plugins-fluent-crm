@@ -2,12 +2,20 @@
 
 namespace FluentCrm\App\Services\Libs\Mailer;
 
+use FluentCrm\App\Services\Helper;
 use FluentCrm\Framework\Support\Arr;
 
 class Mailer
 {
     public static function send($data, $subscriber = null, $emailModel = null, $preThrottled = false)
     {
+        // A host can turn off FluentCRM email for a site, for example until the site has its own email provider:
+        // define('FLUENTCRM_DISABLE_BULK_EMAIL', true). Despite the name, this covers every email sent through here:
+        // queued ones (campaigns, sequences, automations), which are marked failed and can be resent later, and single
+        // ones (double opt-in, test emails, link requests). A constant, not a filter: this runs for every email.
+        if (defined('FLUENTCRM_DISABLE_BULK_EMAIL') && FLUENTCRM_DISABLE_BULK_EMAIL) {
+            return new \WP_Error('fluentcrm_bulk_email_disabled', __('Email sending is turned off on this site.', 'fluent-crm'));
+        }
 
         $headers = static::buildHeaders($data, $subscriber, $emailModel);
 
@@ -78,7 +86,7 @@ class Mailer
                     $args['ce_id'] = $emailModel->id;
                 }
 
-                $unsubscribeUrl = add_query_arg($args, site_url('index.php'));
+                $unsubscribeUrl = add_query_arg($args, Helper::getSiteUrl('index.php'));
 
                 $headers[] = "List-Unsubscribe: <{$unsubscribeUrl}>";
                 $headers[] = "List-Unsubscribe-Post: List-Unsubscribe=One-Click";

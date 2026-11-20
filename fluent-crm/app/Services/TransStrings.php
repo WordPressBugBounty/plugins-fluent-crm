@@ -13,6 +13,12 @@ class TransStrings
             '%1$s %2$s after the starting point' => __('%1$s %2$s after the starting point', 'fluent-crm'),
             /* translators: %1$s is the number of contacts imported so far, %2$s is the total number of contacts to import */
             '%1$s / %2$s Contacts' => __('%1$s / %2$s Contacts', 'fluent-crm'),
+            /* translators: %1$s is the click count, %2$s is the percentage of sent emails */
+            '%1$s Clicked (%2$s)' => __('%1$s Clicked (%2$s)', 'fluent-crm'),
+            /* translators: %1$s is the open count, %2$s is the percentage of sent emails */
+            '%1$s Opened (%2$s)' => __('%1$s Opened (%2$s)', 'fluent-crm'),
+            /* translators: %1$s is the unsubscribe count, %2$s is the percentage of sent emails */
+            '%1$s Unsubscribed (%2$s)' => __('%1$s Unsubscribed (%2$s)', 'fluent-crm'),
             /* translators: %1$s is the number of contacts processed so far, %2$s is the total number of contacts */
             '%1$s of %2$s' => __('%1$s of %2$s', 'fluent-crm'),
             /* translators: %1$s is the number of completed onboarding steps, %2$s is the total number of steps */
@@ -55,23 +61,17 @@ class TransStrings
             '%s Campaign' => __('%s Campaign', 'fluent-crm'),
             /* translators: %s is the number of campaigns */
             '%s Campaigns' => __('%s Campaigns', 'fluent-crm'),
-            /* translators: %s is the number of emails clicked */
-            '%s Clicked' => __('%s Clicked', 'fluent-crm'),
             /* translators: %s is the email status, e.g. Sent or Failed */
             '%s Emails' => __('%s Emails', 'fluent-crm'),
             /* translators: %s is the name of the CRM being migrated from */
             '%s Field' => __('%s Field', 'fluent-crm'),
-            /* translators: %s is the number of emails opened */
-            '%s Opened' => __('%s Opened', 'fluent-crm'),
             /* translators: %s is the number of emails sent */
             '%s Sent' => __('%s Sent', 'fluent-crm'),
             /* translators: %s is the integration name, e.g. WooCommerce */
             '%s Settings' => __('%s Settings', 'fluent-crm'),
-            /* translators: %s is the number of emails unsubscribed */
-            '%s Unsubscribed' => __('%s Unsubscribed', 'fluent-crm'),
             /* translators: %s is a comma-separated list of search field keys the user typed, such as "zip:, area:" */
             '%s are not search fields, so they were matched as plain text.' => __('%s are not search fields, so they were matched as plain text.', 'fluent-crm'),
-            /* translators: %s is the number of selected contacts, used in the Add/Remove action label. */
+            /* translators: %s is the number of selected contacts. Used inside button labels such as "Add 2 tags to 3 contacts" */
             '%s contact' => __('%s contact', 'fluent-crm'),
             /* translators: %s is the number of contacts matching the selection */
             '%s contact found based on your selection' => __('%s contact found based on your selection', 'fluent-crm'),
@@ -79,7 +79,7 @@ class TransStrings
             '%s contact has been processed' => __('%s contact has been processed', 'fluent-crm'),
             /* translators: %s is the number of contacts processed so far */
             '%s contact processed so far...' => __('%s contact processed so far...', 'fluent-crm'),
-            /* translators: %s is the number of selected contacts, used in the Add/Remove action label. */
+            /* translators: %s is the number of selected contacts. Used inside button labels such as "Add 2 tags to 3 contacts" */
             '%s contacts' => __('%s contacts', 'fluent-crm'),
             /* translators: %s is the number of contacts matching the selection */
             '%s contacts found based on your selection' => __('%s contacts found based on your selection', 'fluent-crm'),
@@ -125,22 +125,28 @@ class TransStrings
             '%s more. Type to find them.' => __('%s more. Type to find them.', 'fluent-crm'),
             /* translators: %s: permission group name, e.g. Contacts */
             '%s permissions' => __('%s permissions', 'fluent-crm'),
-            /* translators: %s is the number of items selected (wrapped in bold markup) */
+            /* translators: %s is the number of selected items */
             '%s selected' => __('%s selected', 'fluent-crm'),
             /* translators: %s is the number of subscribed contacts in the list */
             '%s subscribed contact' => __('%s subscribed contact', 'fluent-crm'),
             /* translators: %s is the number of subscribed contacts in the list */
             '%s subscribed contacts' => __('%s subscribed contacts', 'fluent-crm'),
-            /* translators: %s is the number of chosen tags, used in the Add/Remove action label. */
+            /* translators: %s is the number of chosen tags (first pair) or lists (second pair). Used inside "Add %1$s to %2$s" */
             '%s tag' => __('%s tag', 'fluent-crm'),
             /* translators: %s is the number of tags imported */
             '%s tag has been imported.' => __('%s tag has been imported.', 'fluent-crm'),
-            /* translators: %s is the number of chosen tags, used in the Add/Remove action label. */
+            /* translators: %s is the number of chosen tags (first pair) or lists (second pair). Used inside "Add %1$s to %2$s" */
             '%s tags' => __('%s tags', 'fluent-crm'),
             /* translators: %s is the number of tags imported */
             '%s tags have been imported.' => __('%s tags have been imported.', 'fluent-crm'),
+            /* translators: %s: number of grouped actions */
+            '%s times' => __('%s times', 'fluent-crm'),
             /* translators: %s is a number of opens or clicks */
             '%s total' => __('%s total', 'fluent-crm'),
+            /* translators: %s is the total number of anonymous link clicks */
+            '%s total clicks' => __('%s total clicks', 'fluent-crm'),
+            /* translators: %s is the total number of anonymous email opens */
+            '%s total opens' => __('%s total opens', 'fluent-crm'),
             /* translators: %s is the number of WordPress users imported as contacts */
             '%s user has been imported as a contact.' => __('%s user has been imported as a contact.', 'fluent-crm'),
             /* translators: %s is the number of WordPress users imported as contacts */
@@ -177,6 +183,7 @@ class TransStrings
             /* translators: %s is the contact's name */
             'AI Summary of %s' => __('AI Summary of %s', 'fluent-crm'),
             'AI Summary of This Contact' => __('AI Summary of This Contact', 'fluent-crm'),
+            'AI agent (MCP)' => __('AI agent (MCP)', 'fluent-crm'),
             'AI-generated email body inserted' => __('AI-generated email body inserted', 'fluent-crm'),
             'API Key' => __('API Key', 'fluent-crm'),
             'A_B_Testing_Alert' => __('This subject will not be used to send emails. Please set the A/B testing subjects.', 'fluent-crm'),
@@ -215,7 +222,7 @@ class TransStrings
             'Adapter Inactive' => __('Adapter Inactive', 'fluent-crm'),
             'Adapter Required' => __('Adapter Required', 'fluent-crm'),
             'Add' => __('Add', 'fluent-crm'),
-            /* translators: %1$s is the chosen tag count and %2$s is the selected contact count. */
+            /* translators: %1$s is a number of tags or lists such as "2 tags", %2$s is the contacts such as "3 contacts" or "all 120 contacts" */
             'Add %1$s to %2$s' => __('Add %1$s to %2$s', 'fluent-crm'),
             /* translators: %s is the contacts such as "3 contacts" or "all 120 contacts" */
             'Add %s to the company' => __('Add %s to the company', 'fluent-crm'),
@@ -282,6 +289,7 @@ class TransStrings
             'Add to This Sequence' => __('Add to This Sequence', 'fluent-crm'),
             'Add to automation' => __('Add to automation', 'fluent-crm'),
             'Add your first contacts' => __('Add your first contacts', 'fluent-crm'),
+            'Added' => __('Added', 'fluent-crm'),
             /* translators: %1$s and %2$s are tag or list names, %3$s is the contacts such as "3 contacts" or "all 120 contacts" */
             'Added %1$s and %2$s to %3$s' => __('Added %1$s and %2$s to %3$s', 'fluent-crm'),
             /* translators: %1$s is a tag or list name, or a count such as "3 tags", %2$s is the contacts such as "3 contacts" or "all 120 contacts" */
@@ -361,6 +369,9 @@ class TransStrings
             'All contacts who are WooCommerce customers' => __('All contacts who are WooCommerce customers', 'fluent-crm'),
             'All contacts who are WordPress users' => __('All contacts who are WordPress users', 'fluent-crm'),
             'All critical indexes are present and healthy.' => __('All critical indexes are present and healthy.', 'fluent-crm'),
+            'All events' => __('All events', 'fluent-crm'),
+            'All managers' => __('All managers', 'fluent-crm'),
+            'All severities' => __('All severities', 'fluent-crm'),
             'All tags have been imported.' => __('All tags have been imported.', 'fluent-crm'),
             'All-in-One CRM Features' => __('All-in-One CRM Features', 'fluent-crm'),
             'All_Create_YFES' => __('Create Your First Email Sequence', 'fluent-crm'),
@@ -378,6 +389,9 @@ class TransStrings
             'And' => __('And', 'fluent-crm'),
             'Anonymize IP addresses in activity logs' => __('Anonymize IP addresses in activity logs', 'fluent-crm'),
             'Anonymous Tracking' => __('Anonymous Tracking', 'fluent-crm'),
+            'Any company' => __('Any company', 'fluent-crm'),
+            'Any segment' => __('Any segment', 'fluent-crm'),
+            'Any time' => __('Any time', 'fluent-crm'),
             'Application password (xxxx xxxx xxxx xxxx xxxx xxxx)' => __('Application password (xxxx xxxx xxxx xxxx xxxx xxxx)', 'fluent-crm'),
             /* translators: %1$s is the number of contacts changed, %2$s is the number of contacts in the run */
             'Applied to %1$s of %2$s contacts. The rest were not changed.' => __('Applied to %1$s of %2$s contacts. The rest were not changed.', 'fluent-crm'),
@@ -437,6 +451,9 @@ class TransStrings
             'Attach Selected Contacts' => __('Attach Selected Contacts', 'fluent-crm'),
             'Attached Tags and Lists' => __('Attached Tags and Lists', 'fluent-crm'),
             'Attachments' => __('Attachments', 'fluent-crm'),
+            'Audit Log' => __('Audit Log', 'fluent-crm'),
+            'Audit_Log_Disabled_Notice' => __('The audit log is turned off, so new actions are not being recorded. Turn it on under FluentCRM > Addons.', 'fluent-crm'),
+            'Audit_Log_Feature_Desc' => __('Record who scheduled, sent, published or deleted campaigns, automations, contacts, templates and settings. Off by default.', 'fluent-crm'),
             'August' => __('August', 'fluent-crm'),
             /* translators: %s is the item type being mapped, "List" or "Tag" */
             'Auto Create %s?' => __('Auto Create %s?', 'fluent-crm'),
@@ -491,6 +508,7 @@ class TransStrings
             'Browse File' => __('Browse File', 'fluent-crm'),
             'Build Your Email with the Drag-and-Drop Visual Editor' => __('Build Your Email with the Drag-and-Drop Visual Editor', 'fluent-crm'),
             'Built-In Templates' => __('Built-In Templates', 'fluent-crm'),
+            'Built-in' => __('Built-in', 'fluent-crm'),
             'Bulk actions' => __('Bulk actions', 'fluent-crm'),
             'Business Name' => __('Business Name', 'fluent-crm'),
             'Business Settings' => __('Business Settings', 'fluent-crm'),
@@ -560,6 +578,7 @@ class TransStrings
             'Campaign_Export_Alert' => __('Campaign export is only available in the Pro version of FluentCRM.', 'fluent-crm'),
             'Campaign_Feature_Note' => __('Campaign archives are a Pro feature. Upgrade to Pro to use them.', 'fluent-crm'),
             'Campaigns' => __('Campaigns', 'fluent-crm'),
+            'Campaigns with any of these labels are hidden from the archive list and from their archive links.' => __('Campaigns with any of these labels are hidden from the archive list and from their archive links.', 'fluent-crm'),
             'Can contacts manage their list subscriptions?' => __('Can contacts manage their list subscriptions?', 'fluent-crm'),
             'Cancel' => __('Cancel', 'fluent-crm'),
             'Cancel Export' => __('Cancel Export', 'fluent-crm'),
@@ -621,6 +640,7 @@ class TransStrings
             'Clear filters' => __('Clear filters', 'fluent-crm'),
             'Clear list filter' => __('Clear list filter', 'fluent-crm'),
             'Clear search' => __('Clear search', 'fluent-crm'),
+            'Clear segment filter' => __('Clear segment filter', 'fluent-crm'),
             'Clear selection' => __('Clear selection', 'fluent-crm'),
             'Clear selection (Esc)' => __('Clear selection (Esc)', 'fluent-crm'),
             'Clear status filter' => __('Clear status filter', 'fluent-crm'),
@@ -726,6 +746,8 @@ class TransStrings
             'Connect a client' => __('Connect a client', 'fluent-crm'),
             /* translators: %s is the name of the CRM being migrated from */
             'Connect with %s' => __('Connect with %s', 'fluent-crm'),
+            'Connect with one URL' => __('Connect with one URL', 'fluent-crm'),
+            'Connect with one URL and no password to copy.' => __('Connect with one URL and no password to copy.', 'fluent-crm'),
             'Connect with your CRM' => __('Connect with your CRM', 'fluent-crm'),
             'Connected' => __('Connected', 'fluent-crm'),
             'Contact' => __('Contact', 'fluent-crm'),
@@ -856,7 +878,9 @@ class TransStrings
             'Created' => __('Created', 'fluent-crm'),
             'Created At' => __('Created At', 'fluent-crm'),
             'Creating automation...' => __('Creating automation...', 'fluent-crm'),
+            'Critical' => __('Critical', 'fluent-crm'),
             'Critical Database Indexes' => __('Critical Database Indexes', 'fluent-crm'),
+            'Critical only' => __('Critical only', 'fluent-crm'),
             'Cron Job Monitor' => __('Cron Job Monitor', 'fluent-crm'),
             'Cron Job Status' => __('Cron Job Status', 'fluent-crm'),
             'CronMonitor_Server_Cron_Disabled' => __('Server-side cron is not enabled. We recommend enabling it.', 'fluent-crm'),
@@ -973,10 +997,13 @@ class TransStrings
             'Delete all %s contacts' => __('Delete all %s contacts', 'fluent-crm'),
             /* translators: %s is the number of contacts that match the current filter */
             'Delete all %s contacts?' => __('Delete all %s contacts?', 'fluent-crm'),
+            'Delete audit log entries older than:' => __('Delete audit log entries older than:', 'fluent-crm'),
             'Delete automations' => __('Delete automations', 'fluent-crm'),
             'Delete contacts' => __('Delete contacts', 'fluent-crm'),
             'Delete emails' => __('Delete emails', 'fluent-crm'),
+            'Delete entries' => __('Delete entries', 'fluent-crm'),
             'Delete logo' => __('Delete logo', 'fluent-crm'),
+            'Delete old entries' => __('Delete old entries', 'fluent-crm'),
             'Delete selected' => __('Delete selected', 'fluent-crm'),
             'Delete this group' => __('Delete this group', 'fluent-crm'),
             'Delete_Block_Alert' => __('Are you sure you want to delete this block?', 'fluent-crm'),
@@ -1177,6 +1204,7 @@ class TransStrings
             'Enable or disable the WhatsApp messaging module.' => __('Enable or disable the WhatsApp messaging module.', 'fluent-crm'),
             /* translators: %s is the e-commerce plugin name, e.g. WooCommerce or FluentCart */
             'Enable the Abandoned Cart feature for %s' => __('Enable the Abandoned Cart feature for %s', 'fluent-crm'),
+            'Enable the audit log' => __('Enable the audit log', 'fluent-crm'),
             'Enabled' => __('Enabled', 'fluent-crm'),
             'End' => __('End', 'fluent-crm'),
             'End Range' => __('End Range', 'fluent-crm'),
@@ -1204,6 +1232,8 @@ class TransStrings
             /* translators: %s is the automation title */
             'Entrance (%s) - Waiting for next action' => __('Entrance (%s) - Waiting for next action', 'fluent-crm'),
             'Entries' => __('Entries', 'fluent-crm'),
+            /* translators: %s: a date */
+            'Entries on or before %s will be deleted. This cannot be undone.' => __('Entries on or before %s will be deleted. This cannot be undone.', 'fluent-crm'),
             'Equal' => __('Equal', 'fluent-crm'),
             'Equals' => __('Equals', 'fluent-crm'),
             'Error' => __('Error', 'fluent-crm'),
@@ -1213,7 +1243,9 @@ class TransStrings
             'Essentials to run your business' => __('Essentials to run your business', 'fluent-crm'),
             'Estimated Contacts Based on Your Selection' => __('Estimated Contacts Based on Your Selection', 'fluent-crm'),
             'Estimated Contacts:' => __('Estimated Contacts:', 'fluent-crm'),
+            'Event' => __('Event', 'fluent-crm'),
             'Event Tracking Module' => __('Event Tracking Module', 'fluent-crm'),
+            'Event key' => __('Event key', 'fluent-crm'),
             'Event_Tracking_Module_Help' => __('Event Tracking is a flexible feature that helps you collect data on a wide variety of contact behaviors. You can create an event for any activity programmatically or from different automations. You can then use those events to filter contacts or in automation conditional logic.', 'fluent-crm'),
             'Every Friday' => __('Every Friday', 'fluent-crm'),
             'Every Monday' => __('Every Monday', 'fluent-crm'),
@@ -1226,6 +1258,7 @@ class TransStrings
             'Example: Announce our new course and invite contacts to join before Friday.' => __('Example: Announce our new course and invite contacts to join before Friday.', 'fluent-crm'),
             'Exclude Product Categories' => __('Exclude Product Categories', 'fluent-crm'),
             'Exclude Products' => __('Exclude Products', 'fluent-crm'),
+            'Exclude labels' => __('Exclude labels', 'fluent-crm'),
             'Exclude_Sale_Items' => __('Exclude sale items (Check this box if the coupon should not apply to items on sale.)', 'fluent-crm'),
             'Excluded Contacts' => __('Excluded Contacts', 'fluent-crm'),
             'Excluded_Product_Categories_For_Discount' => __('Product categories the coupon does not apply to, or that must not be in the cart for a "Fixed cart discount" to apply.', 'fluent-crm'),
@@ -1295,12 +1328,19 @@ class TransStrings
             'Filter by Property and Find the Right Contacts' => __('Filter by Property and Find the Right Contacts', 'fluent-crm'),
             'Filter by campaign' => __('Filter by campaign', 'fluent-crm'),
             'Filter by clicked URLs' => __('Filter by clicked URLs', 'fluent-crm'),
+            'Filter by event' => __('Filter by event', 'fluent-crm'),
+            'Filter by manager' => __('Filter by manager', 'fluent-crm'),
+            'Filter by severity' => __('Filter by severity', 'fluent-crm'),
             'Filter by status' => __('Filter by status', 'fluent-crm'),
+            'Filter contacts by company' => __('Filter contacts by company', 'fluent-crm'),
+            'Filter contacts by date added' => __('Filter contacts by date added', 'fluent-crm'),
+            'Filter contacts by segment' => __('Filter contacts by segment', 'fluent-crm'),
             'Filter contacts by status' => __('Filter contacts by status', 'fluent-crm'),
             'Filters' => __('Filters', 'fluent-crm'),
             'Filters restored from your last visit.' => __('Filters restored from your last visit.', 'fluent-crm'),
             'Filters.instruction' => __('Add a new filter to narrow down your contacts based on different properties', 'fluent-crm'),
             'Find a list' => __('Find a list', 'fluent-crm'),
+            'Find a segment' => __('Find a segment', 'fluent-crm'),
             'Find a tag' => __('Find a tag', 'fluent-crm'),
             'First name' => __('First name', 'fluent-crm'),
             'First page' => __('First page', 'fluent-crm'),
@@ -1309,8 +1349,10 @@ class TransStrings
             'Fixed Product Discount' => __('Fixed Product Discount', 'fluent-crm'),
             'Fluent Ecosystem' => __('Fluent Ecosystem', 'fluent-crm'),
             'Fluent Forms connected to your CRM' => __('Fluent Forms connected to your CRM', 'fluent-crm'),
+            'Fluent plugins on this URL' => __('Fluent plugins on this URL', 'fluent-crm'),
             'FluentCRM Field' => __('FluentCRM Field', 'fluent-crm'),
             'FluentCRM expected a JSON response but received HTML. Refresh the page and try again.' => __('FluentCRM expected a JSON response but received HTML. Refresh the page and try again.', 'fluent-crm'),
+            'FluentCRM is switched off in the FluentHub MCP server.' => __('FluentCRM is switched off in the FluentHub MCP server.', 'fluent-crm'),
             'FluentCRM ships AI agent tools, but they only become available once FluentHub is installed and active.' => __('FluentCRM ships AI agent tools, but they only become available once FluentHub is installed and active.', 'fluent-crm'),
             'FluentCRM_License.desc' => __('Enter your FluentCRM Pro license key', 'fluent-crm'),
             'FluentCRM_License_description' => __('Activate your license to receive plugin updates and support.', 'fluent-crm'),
@@ -1319,6 +1361,7 @@ class TransStrings
             /* translators: %s is the installed FluentHub plugin version number */
             'FluentHub %s' => __('FluentHub %s', 'fluent-crm'),
             'FluentHub is installed but not active. Activate it to use the bundled MCP adapter.' => __('FluentHub is installed but not active. Activate it to use the bundled MCP adapter.', 'fluent-crm'),
+            'FluentHub needs a newer MCP adapter for it.' => __('FluentHub needs a newer MCP adapter for it.', 'fluent-crm'),
             'FluentSMTP Logs' => __('FluentSMTP Logs', 'fluent-crm'),
             'Fluent_CRM_Pro_Alert' => __('View purchase history, membership details and course information with Pro.', 'fluent-crm'),
             'Font Family' => __('Font Family', 'fluent-crm'),
@@ -1326,8 +1369,10 @@ class TransStrings
             'Font Style' => __('Font Style', 'fluent-crm'),
             'Footer Settings' => __('Footer Settings', 'fluent-crm'),
             'Footer Text Color' => __('Footer Text Color', 'fluent-crm'),
+            'For a number of days' => __('For a number of days', 'fluent-crm'),
             'For the most accurate preview, send a test email using the Quick Test button.' => __('For the most accurate preview, send a test email using the Quick Test button.', 'fluent-crm'),
             'For_Internal_S_' => __('Internal Subtitle (Optional)', 'fluent-crm'),
+            'Forever' => __('Forever', 'fluent-crm'),
             'Form Title' => __('Form Title', 'fluent-crm'),
             /* translators: %s is the form plugin name, e.g. Fluent Forms */
             'Form submissions from %s will be shown here. No form submissions were found for this contact.' => __('Form submissions from %s will be shown here. No form submissions were found for this contact.', 'fluent-crm'),
@@ -1390,6 +1435,7 @@ class TransStrings
             'Grow Your Audience with Opt-in Forms' => __('Grow Your Audience with Opt-in Forms', 'fluent-crm'),
             'Gut_Suggesting_vB6t8' => __('Suggested value: between 600 and 800', 'fluent-crm'),
             'Gutenberg Editor' => __('Gutenberg Editor', 'fluent-crm'),
+            'Has purchase history' => __('Has purchase history', 'fluent-crm'),
             'Have a new license key?' => __('Have a new license key?', 'fluent-crm'),
             'Headings Font Family' => __('Headings Font Family', 'fluent-crm'),
             'Healthy' => __('Healthy', 'fluent-crm'),
@@ -1405,6 +1451,7 @@ class TransStrings
             'I understand that this cannot be undone' => __('I understand that this cannot be undone', 'fluent-crm'),
             'ID' => __('ID', 'fluent-crm'),
             'IP Address' => __('IP Address', 'fluent-crm'),
+            'IP address' => __('IP address', 'fluent-crm'),
             'Identifiers' => __('Identifiers', 'fluent-crm'),
             'Identify the paid keywords' => __('Identify the paid keywords', 'fluent-crm'),
             'Image' => __('Image', 'fluent-crm'),
@@ -1436,6 +1483,8 @@ class TransStrings
             'Import_Fill_Empty_Only_Desc' => __('Only fill in fields that are empty on the existing contact, so names and other details already in your CRM are not overwritten. Useful when the file comes from a less trusted source.', 'fluent-crm'),
             'Import_Mode_Help' => __('Choose whether new emails in the file are added as contacts, and whether contacts already in your CRM are updated.', 'fluent-crm'),
             'Import_Skip_New_Emails_Desc' => __('Emails that are not already in your CRM are ignored. Use this to tag contacts you already have, for example customers of another product.', 'fluent-crm'),
+            'Important' => __('Important', 'fluent-crm'),
+            'Important and critical' => __('Important and critical', 'fluent-crm'),
             'Importing Contacts' => __('Importing Contacts', 'fluent-crm'),
             'Importing Template' => __('Importing Template', 'fluent-crm'),
             'Importing now...' => __('Importing now...', 'fluent-crm'),
@@ -1490,6 +1539,8 @@ class TransStrings
             'Just now' => __('Just now', 'fluent-crm'),
             'Just type' => __('Just type', 'fluent-crm'),
             'Keep Editing' => __('Keep Editing', 'fluent-crm'),
+            'Keep audit log entries' => __('Keep audit log entries', 'fluent-crm'),
+            'Keep editing' => __('Keep editing', 'fluent-crm'),
             'Keep existing contact data' => __('Keep existing contact data', 'fluent-crm'),
             'Keep this tab open' => __('Keep this tab open', 'fluent-crm'),
             'LMS' => __('LMS', 'fluent-crm'),
@@ -1499,6 +1550,8 @@ class TransStrings
             'Label name is required' => __('Label name is required', 'fluent-crm'),
             'Labels' => __('Labels', 'fluent-crm'),
             'Last 3 Months' => __('Last 3 Months', 'fluent-crm'),
+            'Last 30 days' => __('Last 30 days', 'fluent-crm'),
+            'Last 7 days' => __('Last 7 days', 'fluent-crm'),
             'Last Activity' => __('Last Activity', 'fluent-crm'),
             /* translators: %s is when the contact was last active, as relative time (e.g. "1 hour ago") or a date */
             'Last Activity %s' => __('Last Activity %s', 'fluent-crm'),
@@ -1597,6 +1650,9 @@ class TransStrings
             'Main Properties' => __('Main Properties', 'fluent-crm'),
             'Manage' => __('Manage', 'fluent-crm'),
             'Manage Labels' => __('Manage Labels', 'fluent-crm'),
+            'Manage connections in FluentHub' => __('Manage connections in FluentHub', 'fluent-crm'),
+            'Manage your connected apps' => __('Manage your connected apps', 'fluent-crm'),
+            'Manager' => __('Manager', 'fluent-crm'),
             'Managers.user_email.info' => __('Please provide the email address of an existing user on your site.', 'fluent-crm'),
             'Managers_Roles_Perms_Access' => __('Assign roles, set permissions, and manage team access.', 'fluent-crm'),
             'Map Columns' => __('Map Columns', 'fluent-crm'),
@@ -1640,6 +1696,13 @@ class TransStrings
             'Mcp_App_Password_Help' => __('Most clients authenticate with a WordPress Application Password. It is built into WordPress 5.6+, so no extra plugin is needed. Generate one from your profile page, then paste your username and the app password below, and we\'ll fill in the snippet for you.', 'fluent-crm'),
             'Mcp_Enable_Desc' => __('When enabled, FluentCRM will expose its abilities through the WordPress MCP Adapter so AI agents can read and write your CRM data with your authorization.', 'fluent-crm'),
             'Mcp_FluentHub_Outdated_Desc' => __('FluentHub is active, but this version does not include the bundled MCP adapter yet. Update FluentHub when the MCP-ready build is available.', 'fluent-crm'),
+            'Mcp_Hub_App_Passwords_Off_Desc' => __('Sign-in needs application passwords, which are switched off on this site. They need HTTPS, and a security plugin can turn them off.', 'fluent-crm'),
+            'Mcp_Hub_Intro_Admin_Desc' => __('Add this URL to your AI app and sign in with your WordPress account. There is no password to copy, and the same URL gives the app your other Fluent plugins.', 'fluent-crm'),
+            'Mcp_Hub_Intro_Desc' => __('Add this URL to your AI app and sign in with your WordPress account. There is no password to copy.', 'fluent-crm'),
+            'Mcp_Hub_Off_Desc' => __('FluentHub can give AI apps one URL for this site, with sign-in through WordPress and no password to copy. Its MCP server is off.', 'fluent-crm'),
+            'Mcp_Hub_Product_On_Desc' => __('Connected AI apps can then read and change this plugin\'s data, for the users the plugin allows. To turn a plugin off, use FluentHub.', 'fluent-crm'),
+            'Mcp_Hub_Turn_On_Desc' => __('This makes every Fluent plugin that has MCP switched on reachable through one URL. A site administrator reaches all of them; anyone else reaches only the plugins that give them access. It also lets AI apps register themselves and ask a user to sign in. To turn it off again, use FluentHub.', 'fluent-crm'),
+            'Mcp_Hub_Who_Desc' => __('Site administrators can use this URL for every Fluent plugin. Anyone with access to FluentCRM can use it for FluentCRM.', 'fluent-crm'),
             'Mcp_Intro_Desc' => __('MCP (Model Context Protocol) lets compatible AI clients like Claude Desktop, OpenAI Codex, and Cursor read and write your CRM data with your authorization. Read the setup guide for connection steps and troubleshooting.', 'fluent-crm'),
             'Medium' => __('Medium', 'fluent-crm'),
             'Membership' => __('Membership', 'fluent-crm'),
@@ -1674,6 +1737,7 @@ class TransStrings
             'Move legacy SMS and WhatsApp messages into the conversation format used by the inbox.' => __('Move legacy SMS and WhatsApp messages into the conversation format used by the inbox.', 'fluent-crm'),
             'Move to Draft' => __('Move to Draft', 'fluent-crm'),
             'Moving from another tool, or already have WordPress users or customers?' => __('Moving from another tool, or already have WordPress users or customers?', 'fluent-crm'),
+            'Moving from another tool?' => __('Moving from another tool?', 'fluent-crm'),
             'Multiple CPUs on the server.' => __('Multiple CPUs on the server.', 'fluent-crm'),
             'My Templates' => __('My Templates', 'fluent-crm'),
             'Name' => __('Name', 'fluent-crm'),
@@ -1718,6 +1782,7 @@ class TransStrings
             'No activity in this period' => __('No activity in this period', 'fluent-crm'),
             'No address added' => __('No address added', 'fluent-crm'),
             'No address found' => __('No address found', 'fluent-crm'),
+            'No audit log entries found for these filters.' => __('No audit log entries found for these filters.', 'fluent-crm'),
             'No campaign records found. Start by creating a new one.' => __('No campaign records found. Start by creating a new one.', 'fluent-crm'),
             'No changes found' => __('No changes found', 'fluent-crm'),
             'No chart data available.' => __('No chart data available.', 'fluent-crm'),
@@ -1741,6 +1806,7 @@ class TransStrings
             'No form entries found. Entries will appear here once people submit this form.' => __('No form entries found. Entries will appear here once people submit this form.', 'fluent-crm'),
             'No forms found. Create a form to start collecting data from your contacts.' => __('No forms found. Create a form to start collecting data from your contacts.', 'fluent-crm'),
             'No items found' => __('No items found', 'fluent-crm'),
+            'No labels found.' => __('No labels found.', 'fluent-crm'),
             'No link activity recorded yet.' => __('No link activity recorded yet.', 'fluent-crm'),
             'No lists found' => __('No lists found', 'fluent-crm'),
             'No lists to import' => __('No lists to import', 'fluent-crm'),
@@ -1752,6 +1818,7 @@ class TransStrings
             'No matching filters' => __('No matching filters', 'fluent-crm'),
             'No matching groups found' => __('No matching groups found', 'fluent-crm'),
             'No matching lists' => __('No matching lists', 'fluent-crm'),
+            'No matching segments' => __('No matching segments', 'fluent-crm'),
             'No matching tags' => __('No matching tags', 'fluent-crm'),
             'No metrics found.' => __('No metrics found.', 'fluent-crm'),
             'No patterns yet. Click "Add Pattern" above to create your first reusable email section.' => __('No patterns yet. Click "Add Pattern" above to create your first reusable email section.', 'fluent-crm'),
@@ -1797,6 +1864,7 @@ class TransStrings
             'OK' => __('OK', 'fluent-crm'),
             'OR' => __('OR', 'fluent-crm'),
             'October' => __('October', 'fluent-crm'),
+            'Off' => __('Off', 'fluent-crm'),
             'Official name shown on invoices and emails.' => __('Official name shown on invoices and emails.', 'fluent-crm'),
             'On' => __('On', 'fluent-crm'),
             /* translators: Short badge next to a tag or list name. %1$s is how many selected contacts have it, %2$s is the number of selected contacts */
@@ -1812,6 +1880,7 @@ class TransStrings
             /* translators: %s is the number of contacts selected on the current page */
             'Only this page (%s)' => __('Only this page (%s)', 'fluent-crm'),
             'Only your team sees this name. Recipients see the email subject.' => __('Only your team sees this name. Recipients see the email subject.', 'fluent-crm'),
+            'Open FluentHub' => __('Open FluentHub', 'fluent-crm'),
             'Open Plugins Page' => __('Open Plugins Page', 'fluent-crm'),
             'Open Rate' => __('Open Rate', 'fluent-crm'),
             'Open Record' => __('Open Record', 'fluent-crm'),
@@ -1988,6 +2057,7 @@ class TransStrings
             'Quick Links' => __('Quick Links', 'fluent-crm'),
             'Quick Stats' => __('Quick Stats', 'fluent-crm'),
             'Quick Test' => __('Quick Test', 'fluent-crm'),
+            'REST API' => __('REST API', 'fluent-crm'),
             'REST API Status' => __('REST API Status', 'fluent-crm'),
             'Rate' => __('Rate', 'fluent-crm'),
             'Rate Limiting' => __('Rate Limiting', 'fluent-crm'),
@@ -2044,7 +2114,7 @@ class TransStrings
             'Relationship type' => __('Relationship type', 'fluent-crm'),
             'Relative Time (e.g. 2 hours ago)' => __('Relative Time (e.g. 2 hours ago)', 'fluent-crm'),
             'Remove' => __('Remove', 'fluent-crm'),
-            /* translators: %1$s is the chosen tag count and %2$s is the selected contact count. */
+            /* translators: %1$s is a number of tags or lists such as "2 tags", %2$s is the contacts such as "3 contacts" or "all 120 contacts" */
             'Remove %1$s from %2$s' => __('Remove %1$s from %2$s', 'fluent-crm'),
             /* translators: %s is the filter value to remove */
             'Remove %s' => __('Remove %s', 'fluent-crm'),
@@ -2150,6 +2220,7 @@ class TransStrings
             'Scheduled (pending)' => __('Scheduled (pending)', 'fluent-crm'),
             'Scheduled On' => __('Scheduled On', 'fluent-crm'),
             'Scheduled on:' => __('Scheduled on:', 'fluent-crm'),
+            'Scheduled task' => __('Scheduled task', 'fluent-crm'),
             'Scheduling Settings' => __('Scheduling Settings', 'fluent-crm'),
             'Search' => __('Search', 'fluent-crm'),
             'Search Results' => __('Search Results', 'fluent-crm'),
@@ -2159,6 +2230,7 @@ class TransStrings
             'Search by' => __('Search by', 'fluent-crm'),
             'Search by field' => __('Search by field', 'fluent-crm'),
             'Search by name or email' => __('Search by name or email', 'fluent-crm'),
+            'Search by name, e.g. Black Friday sale' => __('Search by name, e.g. Black Friday sale', 'fluent-crm'),
             'Search by subject, source or email' => __('Search by subject, source or email', 'fluent-crm'),
             'Search by title' => __('Search by title', 'fluent-crm'),
             'Search by title or trigger key' => __('Search by title or trigger key', 'fluent-crm'),
@@ -2189,6 +2261,9 @@ class TransStrings
             'Search_Quick_Help' => __('Type what you know. The search works out whether it is a name, email, phone number or ID, and shows the best matches first.', 'fluent-crm'),
             'Searching for' => __('Searching for', 'fluent-crm'),
             'See all import options' => __('See all import options', 'fluent-crm'),
+            'Segment' => __('Segment', 'fluent-crm'),
+            /* translators: %s is the name of the segment selected in the filter */
+            'Segment: %s' => __('Segment: %s', 'fluent-crm'),
             'Segments' => __('Segments', 'fluent-crm'),
             'Select' => __('Select', 'fluent-crm'),
             /* translators: %s is the custom field label */
@@ -2247,9 +2322,9 @@ class TransStrings
             'Select a tag to view growth' => __('Select a tag to view growth', 'fluent-crm'),
             'Select a template' => __('Select a template', 'fluent-crm'),
             'Select all' => __('Select all', 'fluent-crm'),
-            /* translators: %s is the total number of items */
+            /* translators: %s is the number of items that match the current filter */
             'Select all %s' => __('Select all %s', 'fluent-crm'),
-            /* translators: %s is the total number of contacts matching the current filters. */
+            /* translators: %s is the number of items that match the current filter */
             'Select all %s contacts' => __('Select all %s contacts', 'fluent-crm'),
             'Select an existing coupon code' => __('Select an existing coupon code', 'fluent-crm'),
             'Select an option' => __('Select an option', 'fluent-crm'),
@@ -2257,8 +2332,10 @@ class TransStrings
             'Select contacts with advanced filters' => __('Select contacts with advanced filters', 'fluent-crm'),
             'Select country' => __('Select country', 'fluent-crm'),
             'Select data source and operator first' => __('Select data source and operator first', 'fluent-crm'),
+            'Select date' => __('Select date', 'fluent-crm'),
             'Select date and time' => __('Select date and time', 'fluent-crm'),
             'Select field' => __('Select field', 'fluent-crm'),
+            'Select labels' => __('Select labels', 'fluent-crm'),
             'Select notes' => __('Select notes', 'fluent-crm'),
             'Select only this page' => __('Select only this page', 'fluent-crm'),
             'Select or create' => __('Select or create', 'fluent-crm'),
@@ -2352,6 +2429,7 @@ class TransStrings
             'Setup.Subscribe_Newsletter' => __('Subscribe to our monthly newsletter for FluentCRM news and tips.', 'fluent-crm'),
             'Setup_Install_FluentForms_Desc' => __('Thank you again for configuring your own CRM in WordPress. To collect leads with forms, we suggest installing the Fluent Forms plugin.', 'fluent-crm'),
             'Setup_Optional_Intro' => __('This setup is completely optional. It only takes two minutes, but you can skip and come back to customize these options in the Settings menu at any time.', 'fluent-crm'),
+            'Severity' => __('Severity', 'fluent-crm'),
             'Share Campaign' => __('Share Campaign', 'fluent-crm'),
             'Share Essentials' => __('Share Essentials', 'fluent-crm'),
             'Share Newsletter via URL' => __('Share Newsletter via URL', 'fluent-crm'),
@@ -2390,6 +2468,8 @@ class TransStrings
             'Showing preview for:' => __('Showing preview for:', 'fluent-crm'),
             /* translators: %1$s is the start date, %2$s is the end date */
             'Showing stats from %1$s to %2$s' => __('Showing stats from %1$s to %2$s', 'fluent-crm'),
+            'Sign-in is switched off in FluentHub.' => __('Sign-in is switched off in FluentHub.', 'fluent-crm'),
+            'Sign-in needs pretty permalinks. Change them in Settings, Permalinks.' => __('Sign-in needs pretty permalinks. Change them in Settings, Permalinks.', 'fluent-crm'),
             'Simple Opt-in Form' => __('Simple Opt-in Form', 'fluent-crm'),
             'Simple text editor' => __('Simple text editor', 'fluent-crm'),
             'Simulated' => __('Simulated', 'fluent-crm'),
@@ -2461,6 +2541,7 @@ class TransStrings
             /* translators: %1$s is the number of contacts changed before stopping, %2$s is the number of contacts in the run */
             'Stopped after %1$s of %2$s contacts. Changes to those %1$s contacts are retained.' => __('Stopped after %1$s of %2$s contacts. Changes to those %1$s contacts are retained.', 'fluent-crm'),
             'Stopping...' => __('Stopping...', 'fluent-crm'),
+            'Store the IP address of each action' => __('Store the IP address of each action', 'fluent-crm'),
             'Street, city, state, ZIP code, country' => __('Street, city, state, ZIP code, country', 'fluent-crm'),
             'Subject' => __('Subject', 'fluent-crm'),
             'Subject & Settings' => __('Subject & Settings', 'fluent-crm'),
@@ -2481,6 +2562,9 @@ class TransStrings
             /* translators: %s is the support plugin name, e.g. Fluent Support */
             'Support tickets from %s will be shown here. No tickets were found for this contact.' => __('Support tickets from %s will be shown here. No tickets were found for this contact.', 'fluent-crm'),
             'Switch Email Editor?' => __('Switch Email Editor?', 'fluent-crm'),
+            'Switch editor' => __('Switch editor', 'fluent-crm'),
+            'Switch email editor?' => __('Switch email editor?', 'fluent-crm'),
+            'Switching editors may change or remove content, layout, and formatting.' => __('Switching editors may change or remove content, layout, and formatting.', 'fluent-crm'),
             'Sync Data' => __('Sync Data', 'fluent-crm'),
             'Sync_New_Steps' => __('Sync new steps to existing completed contacts', 'fluent-crm'),
             'Synced' => __('Synced', 'fluent-crm'),
@@ -2520,6 +2604,7 @@ class TransStrings
             'Text' => __('Text', 'fluent-crm'),
             'Text Color' => __('Text Color', 'fluent-crm'),
             'Thank you again for configuring your own CRM in WordPress.' => __('Thank you again for configuring your own CRM in WordPress.', 'fluent-crm'),
+            'The FluentHub MCP server is off. A site administrator can turn it on.' => __('The FluentHub MCP server is off. A site administrator can turn it on.', 'fluent-crm'),
             'The FluentSMTP plugin has been installed.' => __('The FluentSMTP plugin has been installed.', 'fluent-crm'),
             'The Gutenberg editor is the default and recommended option for the best compatibility and long-term support.' => __('The Gutenberg editor is the default and recommended option for the best compatibility and long-term support.', 'fluent-crm'),
             'The adapter is installed but not active. Activate it from the Plugins page.' => __('The adapter is installed but not active. Activate it from the Plugins page.', 'fluent-crm'),
@@ -2545,6 +2630,7 @@ class TransStrings
             'These contacts will stop receiving marketing emails.' => __('These contacts will stop receiving marketing emails.', 'fluent-crm'),
             /* translators: %s is a comma-separated list of smartcodes */
             'These smartcodes will be replaced with dynamic values: %s' => __('These smartcodes will be replaced with dynamic values: %s', 'fluent-crm'),
+            'Third-party' => __('Third-party', 'fluent-crm'),
             'This Quarter' => __('This Quarter', 'fluent-crm'),
             'This action needs FluentCRM Pro.' => __('This action needs FluentCRM Pro.', 'fluent-crm'),
             'This footer text will be used for this email only.' => __('This footer text will be used for this email only.', 'fluent-crm'),
@@ -2576,6 +2662,7 @@ class TransStrings
             'Title of the Recurring Campaign' => __('Title of the Recurring Campaign', 'fluent-crm'),
             'To' => __('To', 'fluent-crm'),
             'To use this feature, you need FluentCRM Pro.' => __('To use this feature, you need FluentCRM Pro.', 'fluent-crm'),
+            'Today' => __('Today', 'fluent-crm'),
             'Toggle all notes' => __('Toggle all notes', 'fluent-crm'),
             'Toggle columns' => __('Toggle columns', 'fluent-crm'),
             'Tomorrow' => __('Tomorrow', 'fluent-crm'),
@@ -2617,11 +2704,14 @@ class TransStrings
             'Try' => __('Try', 'fluent-crm'),
             'Try a wider date range or check order status settings' => __('Try a wider date range or check order status settings', 'fluent-crm'),
             'Try another status, list or tag.' => __('Try another status, list or tag.', 'fluent-crm'),
+            'Try another status, list, tag or segment.' => __('Try another status, list, tag or segment.', 'fluent-crm'),
             'Try changing or clearing your filters.' => __('Try changing or clearing your filters.', 'fluent-crm'),
             'Try fewer words, check the spelling, or search one field such as city:berlin.' => __('Try fewer words, check the spelling, or search one field such as city:berlin.', 'fluent-crm'),
             'Trying fallback save. Please wait...' => __('Trying fallback save. Please wait...', 'fluent-crm'),
             'Tue' => __('Tue', 'fluent-crm'),
             'Tuesday' => __('Tuesday', 'fluent-crm'),
+            'Turn on' => __('Turn on', 'fluent-crm'),
+            'Turn on FluentHub sign-in' => __('Turn on FluentHub sign-in', 'fluent-crm'),
             'Tutorial' => __('Tutorial', 'fluent-crm'),
             'Type' => __('Type', 'fluent-crm'),
             /* translators: %s is the number of contacts to delete, which the user must type to confirm */
@@ -2666,6 +2756,7 @@ class TransStrings
             'Untitled Segment' => __('Untitled Segment', 'fluent-crm'),
             /* translators: %s is the maximum number of pinned quick filter tabs */
             'Up to %s pins. Unpin one first.' => __('Up to %s pins. Unpin one first.', 'fluent-crm'),
+            'Upcoming' => __('Upcoming', 'fluent-crm'),
             'Update' => __('Update', 'fluent-crm'),
             /* translators: %1$s is a custom field name, %2$s is the contacts such as "3 contacts" or "all 120 contacts" */
             'Update %1$s for %2$s' => __('Update %1$s for %2$s', 'fluent-crm'),
@@ -2726,6 +2817,7 @@ class TransStrings
             'Use Your Dynamic Segments to Send Email Campaigns' => __('Use Your Dynamic Segments to Send Email Campaigns', 'fluent-crm'),
             'Use a predefined page via shortcode' => __('Use a predefined page via shortcode', 'fluent-crm'),
             'Use advanced filters to select the contacts you want to send this campaign to.' => __('Use advanced filters to select the contacts you want to send this campaign to.', 'fluent-crm'),
+            'Use an application password instead' => __('Use an application password instead', 'fluent-crm'),
             'Use template' => __('Use template', 'fluent-crm'),
             /* translators: %s is the literal opt-out smartcode, which must not be translated */
             'Use the %s smartcode to let users opt out of cart tracking.' => __('Use the %s smartcode to let users opt out of cart tracking.', 'fluent-crm'),
@@ -2780,7 +2872,9 @@ class TransStrings
             'Visual' => __('Visual', 'fluent-crm'),
             'Visual Builder' => __('Visual Builder', 'fluent-crm'),
             'Visual Builder (Demo)' => __('Visual Builder (Demo)', 'fluent-crm'),
+            'Visual_Editor_Switch_Export_Failed' => __('Visual Builder content could not be read. Switching editors will use the last available content and may discard unsaved changes. Continue?', 'fluent-crm'),
             'Visual_Email_Builder_Alert' => __('Visual Email Builder is a Pro feature. Please upgrade to Pro to use this feature.', 'fluent-crm'),
+            'WP-CLI' => __('WP-CLI', 'fluent-crm'),
             'WP_CLI_Help' => __('You can also use WP-CLI to sync the data if you have lots of customers.', 'fluent-crm'),
             /* translators: %1$s is the wait amount, %2$s is the time unit (e.g. days, hours, minutes) */
             'Wait %1$s %2$s' => __('Wait %1$s %2$s', 'fluent-crm'),
@@ -2796,6 +2890,7 @@ class TransStrings
             'Want to discuss something with users like you?' => __('Want to discuss something with users like you?', 'fluent-crm'),
             'Warning' => __('Warning', 'fluent-crm'),
             'We collect software and site information, including your site administrator email address. Contact records and campaign contents are not included.' => __('We collect software and site information, including your site administrator email address. Contact records and campaign contents are not included.', 'fluent-crm'),
+            'Web app' => __('Web app', 'fluent-crm'),
             'Webhook' => __('Webhook', 'fluent-crm'),
             'Webhook Name' => __('Webhook Name', 'fluent-crm'),
             'Webhook Type' => __('Webhook Type', 'fluent-crm'),
@@ -2862,6 +2957,7 @@ class TransStrings
             'Your Email Address' => __('Your Email Address', 'fluent-crm'),
             'Your License Has Expired' => __('Your License Has Expired', 'fluent-crm'),
             'Your License Key' => __('Your License Key', 'fluent-crm'),
+            'Your account has no access to this plugin\'s AI tools.' => __('Your account has no access to this plugin\'s AI tools.', 'fluent-crm'),
             'Your browser does not support copying. Please copy it manually.' => __('Your browser does not support copying. Please copy it manually.', 'fluent-crm'),
             'Your emails are being sent now...' => __('Your emails are being sent now...', 'fluent-crm'),
             /* translators: %s is the license expiry date */
@@ -2910,6 +3006,7 @@ class TransStrings
             'customer' => __('customer', 'fluent-crm'),
             /* translators: last part of the condition "Send emails if [post type] published within [number] days" */
             'days' => __('days', 'fluent-crm'),
+            'days (minimum 15)' => __('days (minimum 15)', 'fluent-crm'),
             'delete_all_companies_notice' => __('All data associated with the selected companies will be deleted.', 'fluent-crm'),
             'delete_all_funnels_notice' => __('All data associated with the selected automations will be deleted', 'fluent-crm'),
             'delete_all_templates_notice' => __('All selected templates will be deleted', 'fluent-crm'),

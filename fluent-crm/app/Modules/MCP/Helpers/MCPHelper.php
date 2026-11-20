@@ -1048,6 +1048,7 @@ class MCPHelper
             }
         }
 
+        $bounds = [];
         foreach (['created_after', 'created_before'] as $dateKey) {
             if (empty($filter[$dateKey])) {
                 continue;
@@ -1056,6 +1057,15 @@ class MCPHelper
             if (is_wp_error($normalized)) {
                 return $normalized;
             }
+            $bounds[$dateKey] = $normalized;
+        }
+
+        // A reversed range matches nothing, which reads as "no such contacts". Both are site-local Y-m-d H:i:s.
+        if (!empty($bounds['created_after']) && !empty($bounds['created_before']) && $bounds['created_after'] > $bounds['created_before']) {
+            return self::error('invalid_param', 'created_after is later than created_before, so no contact can match. Swap them.', [
+                'created_after'  => self::toIso8601($bounds['created_after']),
+                'created_before' => self::toIso8601($bounds['created_before']),
+            ]);
         }
 
         $original = $filter['advanced_filters'] ?? null;
@@ -1361,11 +1371,42 @@ class MCPHelper
     }
 
     // ---------------------------------------------------------------------
+    // Warnings
+    // ---------------------------------------------------------------------
+
+    /** @var string[] Warnings raised while the current tool runs; see addWarning(). */
+    private static $warnings = [];
+
+    /**
+     * Note something the caller should know about a result that is still valid, such as a
+     * value that was lowered to a limit. AbilitiesRegistrar::wrapExecuteCallback() puts the
+     * lines in the result's meta.warnings.
+     */
+    public static function addWarning($message)
+    {
+        self::$warnings[] = (string) $message;
+    }
+
+    /**
+     * Return the warnings raised since the last call, and clear them.
+     *
+     * @return string[]
+     */
+    public static function takeWarnings()
+    {
+        $warnings = array_values(array_unique(self::$warnings));
+        self::$warnings = [];
+
+        return $warnings;
+    }
+
+    // ---------------------------------------------------------------------
     // Pagination
     // ---------------------------------------------------------------------
 
     /**
      * Normalize page/per_page from input and inject them where the paginator reads them.
+     * A per_page above the maximum is lowered to it, with a line in meta.warnings.
      */
     public static function paginationFromInput($input, $defaultPerPage = 15, $maxPerPage = 100)
     {
@@ -1374,7 +1415,10 @@ class MCPHelper
         if ($perPage < 1) {
             $perPage = $defaultPerPage;
         }
-        $perPage = min($perPage, $maxPerPage);
+        if ($perPage > $maxPerPage) {
+            self::addWarning(sprintf('per_page %d is above the maximum; %d was used. Read the other pages with page.', $perPage, $maxPerPage));
+            $perPage = $maxPerPage;
+        }
 
         // Model::getPerPage() reads $_REQUEST['per_page'] live at paginate time.
         $_REQUEST['page']     = $page;
@@ -1449,7 +1493,20 @@ class MCPHelper
         }
 
         $siteTz = self::siteTimezoneObject();
-        $input  = (string) $iso;
+        $input  = trim((string) $iso);
+
+        $formatError = function () use ($input, $siteTz) {
+            return self::error('invalid_param', 'scheduled_at must be ISO 8601 (e.g. 2026-05-08T09:00:00+01:00) or a bare datetime in site timezone (2026-05-08 09:00:00).', [
+                'scheduled_at_input' => $input,
+                'site_timezone'      => $siteTz->getName(),
+            ]);
+        };
+
+        // A full date and time only. PHP would also read "Tuesday 10:00" or "tomorrow", and a
+        // send time guessed from words can be a different day than the user meant.
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?$/', $input)) {
+            return $formatError();
+        }
 
         try {
             if (self::stringHasTimezone($input)) {
@@ -1458,10 +1515,7 @@ class MCPHelper
                 $dt = new \DateTime($input, $siteTz);
             }
         } catch (\Exception $e) {
-            return self::error('invalid_param', 'scheduled_at must be ISO 8601 (e.g. 2026-05-08T09:00:00+01:00) or a bare datetime in site timezone (2026-05-08 09:00:00).', [
-                'scheduled_at_input' => $input,
-                'site_timezone'      => $siteTz->getName(),
-            ]);
+            return $formatError();
         }
 
         // Stored datetimes are site-local.
@@ -1556,6 +1610,67 @@ class MCPHelper
     }
 
     /**
+     * The sender an email gets when its campaign sets none of its own (mailer_settings.is_custom = no).
+     *
+     * FluentCRM's email settings come first. With no from address there, FluentCRM adds no From
+     * header and the mailer decides: FluentSMTP's default connection, else the wp_mail() default,
+     * both through the wp_mail_from / wp_mail_from_name filters. `source` says which of the three
+     * answered. Read-only: nothing here changes what is sent. A mailer may still replace the
+     * address when it sends (FluentSMTP "force from email" on the connection the address maps to).
+     *
+     * @return array{from_name:string, from_email:string, reply_to_name:string, reply_to_email:string, source:string}
+     */
+    public static function defaultSender()
+    {
+        $settings = Helper::getGlobalEmailSettings();
+        $sender = [
+            'from_name'      => (string) ($settings['from_name'] ?? ''),
+            'from_email'     => (string) ($settings['from_email'] ?? ''),
+            'reply_to_name'  => (string) ($settings['reply_to_name'] ?? ''),
+            'reply_to_email' => (string) ($settings['reply_to_email'] ?? ''),
+            'source'         => 'fluentcrm_email_settings',
+        ];
+
+        if ($sender['from_email'] !== '') {
+            return $sender;
+        }
+
+        return array_merge($sender, self::mailerSender());
+    }
+
+    /**
+     * The sender a mail gets when it leaves with no From header: FluentSMTP's default
+     * connection, else the wp_mail() default, both through the wp_mail_from /
+     * wp_mail_from_name filters. FluentCRM's own email settings play no part here.
+     *
+     * @return array{from_name:string, from_email:string, source:string}
+     */
+    public static function mailerSender()
+    {
+        $connection = function_exists('fluentMailDefaultConnection') ? (array) fluentMailDefaultConnection() : [];
+        if (!empty($connection['sender_email'])) {
+            $fromName  = (string) ($connection['sender_name'] ?? '') ?: 'WordPress';
+            $fromEmail = (string) $connection['sender_email'];
+            $source    = 'fluentsmtp_default_connection';
+        } else {
+            $host = (string) wp_parse_url(network_home_url(), PHP_URL_HOST);
+            if (substr($host, 0, 4) === 'www.') {
+                $host = substr($host, 4);
+            }
+            $fromName  = 'WordPress';
+            $fromEmail = 'wordpress@' . $host;
+            $source    = 'wordpress_default';
+        }
+
+        // wp_mail() and FluentSMTP both pass their default through these; other SMTP plugins set their sender here.
+        return [
+            'from_name'  => (string) apply_filters('wp_mail_from_name', $fromName),
+            'from_email' => (string) apply_filters('wp_mail_from', $fromEmail),
+            'source'     => $source,
+        ];
+    }
+
+    /**
      * The name an MCP client calls an ability by: the adapter turns "fluent-crm/get-contact"
      * into "fluent-crm-get-contact".
      */
@@ -1636,8 +1751,13 @@ class MCPHelper
      * {"error": {"code", "message", "retryable", "details"}}. The code and data stay on the
      * WP_Error for PHP callers. Pass details['retryable'] = true when retrying the same
      * call can succeed.
+     *
+     * $beside holds the keys the Fluent MCP standard puts next to `code`: `fields` (the
+     * parameter names at fault) and, for unknown_param, `allowed`. `details` is the older
+     * home of the same kind of information; it stays for schema 2.x clients and can go in
+     * the next major schema version.
      */
-    public static function error($code, $message, $details = [])
+    public static function error($code, $message, $details = [], $beside = [])
     {
         $details   = (array) $details;
         $retryable = !empty($details['retryable']);
@@ -1648,6 +1768,11 @@ class MCPHelper
             'message'   => (string) $message,
             'retryable' => $retryable,
         ];
+        foreach ((array) $beside as $key => $value) {
+            if (!isset($payload[$key])) {
+                $payload[$key] = $value;
+            }
+        }
         if ($details) {
             $payload['details'] = $details;
         }
@@ -1655,6 +1780,37 @@ class MCPHelper
         $json = wp_json_encode(['error' => $payload]);
 
         return new \WP_Error($code, $json ?: (string) $message, $details);
+    }
+
+    /**
+     * Add `fields` to an invalid_param error that does not name them yet: the tool's own
+     * parameter names that its message mentions, in the order they appear. Tools write
+     * messages such as "Provide contact_id or email", so the names are already there.
+     *
+     * @param mixed    $error      A tool result; anything but an invalid_param WP_Error is returned as is.
+     * @param string[] $paramNames The tool's top-level parameter names.
+     */
+    public static function withFields($error, array $paramNames)
+    {
+        if (!is_wp_error($error) || $error->get_error_code() !== 'invalid_param' || !$paramNames) {
+            return $error;
+        }
+
+        $decoded = json_decode($error->get_error_message(), true);
+        if (!is_array($decoded) || !isset($decoded['error']['message']) || isset($decoded['error']['fields'])) {
+            return $error;
+        }
+
+        preg_match_all('/[a-z][a-z0-9_]*/', (string) $decoded['error']['message'], $words);
+        $fields = array_values(array_unique(array_intersect($words[0], $paramNames)));
+        if (!$fields) {
+            return $error;
+        }
+
+        $details = isset($decoded['error']['details']) ? (array) $decoded['error']['details'] : [];
+        $details['retryable'] = !empty($decoded['error']['retryable']);
+
+        return self::error('invalid_param', $decoded['error']['message'], $details, ['fields' => $fields]);
     }
 
     // ---------------------------------------------------------------------

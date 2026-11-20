@@ -248,6 +248,24 @@ class ContactTools
                 continue;
             }
 
+            /**
+             * Plain order rows for MCP: ISO 8601 dates and numeric amounts, newest first, 10 at most.
+             * A provider without this hook falls back to its profile-tab rows, which are display text.
+             *
+             * @param array|null $plain      {total: int, orders: array}, or null when not supported.
+             * @param Subscriber $subscriber The contact.
+             */
+            $plain = apply_filters('fluent_crm/mcp_purchase_history_' . $key, null, $subscriber);
+            if (is_array($plain)) {
+                $out[$key] = [
+                    'name'   => Arr::get((array) $provider, 'name', $key),
+                    'total'  => (int) Arr::get($plain, 'total', 0),
+                    'format' => 'data',
+                    'orders' => array_slice(array_values((array) Arr::get($plain, 'orders', [])), 0, 10),
+                ];
+                continue;
+            }
+
             $data = apply_filters('fluent_crm/purchase_history_' . $key, [
                 'data'  => [],
                 'total' => 0,
@@ -259,6 +277,8 @@ class ContactTools
             $out[$key] = [
                 'name'   => Arr::get((array) $provider, 'name', $key),
                 'total'  => (int) Arr::get($data, 'total', 0),
+                // The provider's profile-tab rows: formatted dates and amounts, markup stripped.
+                'format' => 'display_text',
                 'orders' => self::normalizeIntegrationRows($orders),
             ];
         }
@@ -300,6 +320,8 @@ class ContactTools
             $out[$key] = [
                 'name'    => Arr::get((array) $provider, 'name', $key),
                 'total'   => (int) Arr::get($data, 'total', 0),
+                // The provider's profile-tab rows: relative dates and labels, markup stripped.
+                'format'  => 'display_text',
                 'tickets' => self::normalizeIntegrationRows(Arr::get($data, 'data', [])),
             ];
         }

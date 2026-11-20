@@ -40,6 +40,18 @@ class SettingsPolicy extends BasePolicy
         return $this->verifyRequest($request) && current_user_can('manage_options');
     }
 
+    /**
+     * Deleting audit log entries requires `manage_options`, so managers being audited
+     * cannot clear their own trail.
+     *
+     * @param Request $request
+     * @return bool
+     */
+    public function purgeAuditLogs(Request $request)
+    {
+        return $this->isAdministrator($request);
+    }
+
     public function handleFluentFormInstall(Request $request)
     {
         return $this->canInstallPlugins($request);

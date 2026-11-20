@@ -11,6 +11,7 @@ use FluentCrm\App\Models\Subscriber;
 use FluentCrm\App\Models\SystemLog;
 use FluentCrm\App\Services\AutoSubscribe;
 use FluentCrm\App\Services\DbPerformanceService;
+use FluentCrm\App\Services\Audit;
 use FluentCrm\App\Services\Helper;
 use FluentCrm\App\Services\IntegrationCatalog;
 use FluentCrm\App\Services\Libs\Mailer\DoubleOptinRenderer;
@@ -390,6 +391,9 @@ class SettingsController extends Controller
             $tables[] = 'fc_sequence_tracker';
         }
 
+        // fc_audit_logs is deliberately not in $tables: the reset itself is audited and the trail survives it.
+        Audit::log('system.database_reset', ['data' => ['tables' => count($tables)]]);
+
         global $wpdb;
         foreach ($tables as $table) {
             // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
@@ -436,7 +440,7 @@ class SettingsController extends Controller
                     'route'                      => 'bounce_handler',
                     'provider'                   => 'ses',
                     'verify_key'                 => $securityCode
-                ], site_url('index.php')),
+                ], Helper::getSiteUrl('index.php')),
                 'doc_url'     => 'https://fluentcrm.com/docs/bounce-handler-with-amazon-ses/',
                 'input_title' => __('Amazon SES Bounce Handler URL', 'fluent-crm'),
                 'input_info'  => __('Use this bounce handler URL in your Amazon SES + SNS settings', 'fluent-crm')
@@ -581,7 +585,17 @@ class SettingsController extends Controller
             $data['fluent_cart_checkout_settings'] = $autoSubscribeService->getFluentCartCheckoutSettings();
         }
 
-        return $data;
+        /**
+         * The General settings sections (user sync, signup opt-in, role-based tagging, comments, checkouts). The
+         * screen shows a section only when its fields (`*_fields`) are present, so a host can leave a section out
+         * by removing its fields; keep its settings (`*_settings`) so a save sends them back unchanged.
+         *
+         * @since 3.3.2
+         *
+         * @param array   $data
+         * @param Request $request
+         */
+        return apply_filters('fluent_crm/auto_subscribe_settings', $data, $request);
     }
 
     public function saveAutoSubscribeSettings(Request $request)
@@ -1219,6 +1233,50 @@ class SettingsController extends Controller
         ];
     }
 
+    /**
+     * Normalize a list of label IDs to unique positive integers.
+     *
+     * A non-array value is treated as an empty list, so a malformed request clears the selection
+     * instead of storing a string.
+     *
+     * @param mixed $ids
+     * @return int[]
+     */
+    private function sanitizeLabelIds($ids)
+    {
+        if (!is_array($ids)) {
+            return [];
+        }
+
+        $ids = array_filter(array_map('intval', $ids), function ($id) {
+            return $id > 0;
+        });
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * Record audit log setting changes before they are saved, so turning the
+     * log off is itself the last row written while it is on.
+     *
+     * @param array $data Sanitized incoming experimental settings.
+     */
+    private function auditExperimentalChange($data)
+    {
+        $current = Helper::getExperimentalSettings();
+        $changed = [];
+
+        foreach (['audit_log', 'audit_log_retention_days', 'audit_log_store_ip'] as $key) {
+            if (array_key_exists($key, $data) && (string)$data[$key] !== (string)Arr::get($current, $key)) {
+                $changed[$key] = ['from' => Arr::get($current, $key), 'to' => $data[$key]];
+            }
+        }
+
+        if ($changed) {
+            Audit::log('audit_log.settings_updated', ['data' => $changed]);
+        }
+    }
+
     public function updateExperimentalSettings(Request $request)
     {
 
@@ -1227,8 +1285,14 @@ class SettingsController extends Controller
         foreach ($data as $key => $datum) {
             if ($key === 'campaign_ids' && is_array($datum)) {
                 $data[$key] = array_map('intval', $datum);
+            } elseif ($key === 'campaign_excluded_label_ids') {
+                $data[$key] = $this->sanitizeLabelIds($datum);
             } elseif ($key === 'frontend_portal_page_id') {
                 $data[$key] = absint($datum);
+            } elseif ($key === 'audit_log_retention_days') {
+                $data[$key] = Audit::normalizeRetention($datum);
+            } elseif (in_array($key, ['audit_log', 'audit_log_store_ip'], true)) {
+                $data[$key] = $datum === 'yes' ? 'yes' : 'no';
             } elseif ($key === 'frontend_portal_slug') {
                 $data[$key] = sanitize_title($datum);
             } elseif ($key === 'frontend_portal_render_type') {
@@ -1257,6 +1321,13 @@ class SettingsController extends Controller
             require_once(FLUENTCRM_PLUGIN_PATH . 'database/migrations/ActivityLogsMigrator.php');
             \FluentCrmMigrations\ActivityLogsMigrator::migrate();
         }
+
+        if (Arr::get($data, 'audit_log') === 'yes' && !get_option('_fluentcrm_audit_log_db')) {
+            require_once(FLUENTCRM_PLUGIN_PATH . 'database/migrations/AuditLogs.php');
+            \FluentCrmMigrations\AuditLogs::migrate();
+        }
+
+        $this->auditExperimentalChange($data);
 
         // Merge over the raw stored option so a partial request keeps the flags it did not send,
         // without persisting defaults or filtered values.

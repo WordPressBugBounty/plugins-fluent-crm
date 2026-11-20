@@ -5,6 +5,7 @@ namespace FluentCrm\App\Http\Controllers;
 use FluentCrm\App\Modules\MCP\AbilitiesRegistrar;
 use FluentCrm\App\Modules\MCP\MCPInit;
 use FluentCrm\Framework\Http\Request\Request;
+use FluentCrm\Framework\Support\Arr;
 
 /**
  * Settings > MCP endpoints: status, adapter install, enable toggle and client config snippets.
@@ -62,6 +63,110 @@ class MCPSettingsController extends Controller
             'toolkit_download_url' => 'https://github.com/WPManageNinja/fluent-toolkit',
             'current_user_login'   => $currentUser ? $currentUser->user_login : '',
             'is_local_dev'         => $isLocalDev,
+            // null when FluentHub is absent or speaks another contract version: the screen stays as it was.
+            'hub'                  => $this->hubState(),
+        ];
+    }
+
+    /**
+     * Turn on the FluentHub MCP server, or another Fluent plugin's MCP on it.
+     *
+     * Only "on" exists here; switching anything off stays on the FluentHub page. FluentHub
+     * checks the user (manage_options) and runs the target plugin's own switch handler.
+     * `target` is "hub" or a plugin slug from the hub state's product list.
+     */
+    public function enableHub(Request $request)
+    {
+        $target = sanitize_key((string) $request->get('target', 'hub')) ?: 'hub';
+
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- FluentHub's hook
+        $result = apply_filters('fluent_kit/mcp_hub_enable', null, 'fluent-crm', $target);
+        $status = is_array($result) ? Arr::get($result, 'status') : null;
+        $reason = is_array($result) ? (string) Arr::get($result, 'reason') : '';
+
+        if ($status === 'done') {
+            return [
+                'hub'     => $this->hubState(),
+                'message' => $target === 'hub'
+                    ? __('The FluentHub MCP server is on.', 'fluent-crm')
+                    : __('On. Your AI app sees it the next time it loads its tools.', 'fluent-crm'),
+            ];
+        }
+
+        if ($status === 'forbidden') {
+            $refusal = $reason === 'product_refused' ? sanitize_text_field((string) Arr::get($result, 'message', '')) : '';
+
+            return $this->sendError([
+                'message' => $refusal ?: __('Only a site administrator can turn this on.', 'fluent-crm'),
+            ], 403);
+        }
+
+        $messages = [
+            'adapter_missing'  => __('FluentHub needs a newer MCP adapter before this can be turned on.', 'fluent-crm'),
+            'adapter_outdated' => __('FluentHub needs a newer MCP adapter before this can be turned on.', 'fluent-crm'),
+            'unknown_product'  => __('FluentHub does not know this plugin.', 'fluent-crm'),
+            'not_active'       => __('This plugin is not active on the site.', 'fluent-crm'),
+            'no_handler'       => __('This plugin cannot be turned on from here. Use its own MCP settings.', 'fluent-crm'),
+        ];
+
+        return $this->sendError([
+            'message' => isset($messages[$reason]) ? $messages[$reason] : __('FluentHub is not active on this site.', 'fluent-crm'),
+        ], 422);
+    }
+
+    /**
+     * What the "Connect with one URL" card needs, read from FluentHub through its filter
+     * (fluent-toolkit docs/mcp-product-connect.md, contract version 1). No FluentHub class is
+     * named here. The per-app instructions are passed on as FluentHub wrote them.
+     *
+     * @return array|null null when FluentHub is not active or the contract version is unknown
+     */
+    private function hubState()
+    {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- FluentHub's hook
+        $state = apply_filters('fluent_kit/mcp_hub_state', null, 'fluent-crm');
+
+        if (!is_array($state) || (int) Arr::get($state, 'version') !== 1 || empty($state['hub']) || empty($state['sign_in']) || empty($state['product'])) {
+            return null;
+        }
+
+        $clients = [];
+        foreach ((array) Arr::get($state, 'clients', []) as $client) {
+            if (!is_array($client) || empty($client['key']) || empty($client['snippet'])) {
+                continue;
+            }
+            $clients[] = [
+                'key'     => sanitize_key($client['key']),
+                'label'   => sanitize_text_field((string) Arr::get($client, 'label', $client['key'])),
+                'note'    => sanitize_text_field((string) Arr::get($client, 'note', '')),
+                'snippet' => (string) $client['snippet'],
+            ];
+        }
+
+        $products = [];
+        foreach ((array) Arr::get($state, 'products', []) as $product) {
+            if (!is_array($product) || empty($product['slug'])) {
+                continue;
+            }
+            $products[] = [
+                'slug'       => sanitize_key($product['slug']),
+                'name'       => sanitize_text_field((string) Arr::get($product, 'name', $product['slug'])),
+                'served'     => !empty($product['served']),
+                'can_enable' => !empty($product['can_enable']),
+            ];
+        }
+
+        return [
+            'ready'            => !empty($state['ready']) && $clients,
+            'hub_reason'       => sanitize_key((string) Arr::get($state, 'hub.reason', '')),
+            'sign_in_reason'   => sanitize_key((string) Arr::get($state, 'sign_in.reason', '')),
+            'included'         => !empty($state['product']['included']),
+            'user_can_connect' => !empty($state['user_can_connect']),
+            'can_manage'       => !empty($state['can_manage']),
+            'manage_url'       => esc_url_raw((string) Arr::get($state, 'manage_url', '')),
+            'profile_url'      => esc_url_raw((string) Arr::get($state, 'profile_url', '')),
+            'clients'          => $clients,
+            'products'         => $products,
         ];
     }
 
@@ -145,6 +250,8 @@ class MCPSettingsController extends Controller
     {
         $client = sanitize_key((string) $request->get('client', 'claude-code'));
         $endpoint = MCPInit::getEndpointUrl();
+        // Carries the site address, so an owner of two sites can add both to one app.
+        $serverName = MCPInit::clientServerName();
         // local_dev overrides auto-detection in either direction.
         $forceLocalDev = $request->get('local_dev');
         if ($forceLocalDev === 'yes' || $forceLocalDev === '1' || $forceLocalDev === 'true') {
@@ -165,7 +272,8 @@ class MCPSettingsController extends Controller
         switch ($client) {
             case 'codex':
                 $snippet = sprintf(
-                    "Settings → Connect to a custom MCP\n\nName:        fluent-crm\nTransport:   Streamable HTTP   ← click this tab first\n\nURL:         %s\n\nHeader:\n  Key:       Authorization\n  Value:     Basic %s\n\nClick Save.",
+                    "Settings → Connect to a custom MCP\n\nName:        %s\nTransport:   Streamable HTTP   ← click this tab first\n\nURL:         %s\n\nHeader:\n  Key:       Authorization\n  Value:     Basic %s\n\nClick Save.",
+                    $serverName,
                     $endpoint,
                     $basicPlaceholder
                 );
@@ -179,7 +287,7 @@ class MCPSettingsController extends Controller
             case 'cursor':
                 $snippet = wp_json_encode([
                     'mcpServers' => [
-                        'fluent-crm' => [
+                        $serverName => [
                             'url'     => $endpoint,
                             'type'    => 'http',
                             'headers' => [
@@ -219,7 +327,7 @@ class MCPSettingsController extends Controller
 
                 $snippet = wp_json_encode([
                     'mcpServers' => [
-                        'fluent-crm' => [
+                        $serverName => [
                             'command' => 'npx',
                             'args'    => ['-y', '@automattic/mcp-wordpress-remote@latest'],
                             'env'     => $env,
@@ -236,7 +344,8 @@ class MCPSettingsController extends Controller
             case 'claude-code':
             default:
                 $snippet = sprintf(
-                    "claude mcp add \\\n  --transport http \\\n  fluent-crm %s \\\n  --header \"Authorization: Basic %s\"",
+                    "claude mcp add \\\n  --transport http \\\n  %s %s \\\n  --header \"Authorization: Basic %s\"",
+                    $serverName,
                     $endpoint,
                     $basicPlaceholder
                 );

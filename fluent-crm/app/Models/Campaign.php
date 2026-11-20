@@ -951,9 +951,13 @@ class Campaign extends Model
     /**
      * Pause sending: the campaign becomes "paused" and its unsent emails are held. Sent emails
      * and their history are kept, and resuming sends the rest.
+     *
+     * REST and MCP both pause through here, so `fluent_crm/campaign_status_changed` (the audit
+     * log's source) fires for every entry point.
      */
     public function pauseSending()
     {
+        $previousStatus = $this->status;
         $this->status = 'paused';
         $this->save();
 
@@ -963,7 +967,109 @@ class Campaign extends Model
                 'status' => 'paused'
             ]);
 
+        /**
+         * Fires after a manager changes a campaign's sending status (pause, resume, unschedule).
+         *
+         * @param Campaign $campaign
+         * @param string   $from Previous status.
+         * @param string   $to   New status.
+         */
+        do_action('fluent_crm/campaign_status_changed', $this, $previousStatus, 'paused');
+
         return $this;
+    }
+
+    /**
+     * Resume a paused campaign. By default emails keep their own scheduled_at so range-scheduled
+     * pacing continues and only emails without one are due now (REST). With $allDueNow every held
+     * email is due now (the MCP contract, see tests/integration/zz-campaign-state-performance.php).
+     * Starting the sender is the caller's job.
+     *
+     * @param bool $allDueNow
+     */
+    public function resumeSending($allDueNow = false)
+    {
+        $previousStatus = $this->status;
+        $this->status = 'working';
+        $this->save();
+
+        if ($allDueNow) {
+            CampaignEmail::where('campaign_id', $this->id)
+                ->where('status', 'paused')
+                ->update([
+                    'status'       => 'scheduled',
+                    'scheduled_at' => current_time('mysql')
+                ]);
+        } else {
+            CampaignEmail::where('campaign_id', $this->id)
+                ->where('status', 'paused')
+                ->whereNotNull('scheduled_at')
+                ->update([
+                    'status' => 'scheduled'
+                ]);
+
+            CampaignEmail::where('campaign_id', $this->id)
+                ->where('status', 'paused')
+                ->whereNull('scheduled_at')
+                ->update([
+                    'status'       => 'scheduled',
+                    'scheduled_at' => current_time('mysql')
+                ]);
+        }
+
+        do_action('fluent_crm/campaign_status_changed', $this, $previousStatus, 'working');
+
+        return $this;
+    }
+
+    /**
+     * Return a scheduled campaign that has not started sending to draft. Only unsent emails are
+     * removed; sent history is never deleted here. Callers check hasStartedSending() first.
+     */
+    public function unscheduleSending()
+    {
+        $previousStatus = $this->status;
+        $this->status = 'draft';
+        $this->save();
+
+        CampaignEmail::where('campaign_id', $this->id)
+            ->whereNotIn('status', CampaignEmail::STARTED_STATUSES)
+            ->delete();
+
+        CampaignEmail::withoutGlobalScope('type')->where('campaign_id', $this->id)
+            ->whereIn('status', ['scheduled', 'scheduling'])
+            ->delete();
+
+        do_action('fluent_crm/campaign_status_changed', $this, $previousStatus, 'draft');
+
+        return $this;
+    }
+
+    /**
+     * Delete the campaign and its emails, URL metrics and meta. Every manager delete (REST single,
+     * REST bulk, MCP) goes through here so the before/after delete hooks always fire.
+     *
+     * @param array $context ['bulk' => bool]
+     * @return int Deleted campaign ID.
+     */
+    public function deleteWithData($context = [])
+    {
+        $campaignId = (int)$this->id;
+
+        /**
+         * Fires before a campaign and its data are deleted, while the model is still loaded.
+         *
+         * @param Campaign $campaign
+         * @param array    $context ['bulk' => bool]
+         */
+        do_action('fluent_crm/before_campaign_deleted', $this, array_merge(['bulk' => false], $context));
+
+        $this->deleteCampaignData();
+        $this->delete();
+
+        do_action('fluent_crm/campaign_deleted', $campaignId);
+
+        return $campaignId;
     }
 
     public function deleteCampaignData()
@@ -1031,7 +1137,7 @@ class Campaign extends Model
             FLUENTCRM_EXTERNAL_URL_PARAM => 1,
             'route'                      => 'email_preview',
             'fc_newsletter'              => $shareId
-        ], site_url());
+        ], Helper::getSiteUrl());
     }
 
     public function labelsTerm()

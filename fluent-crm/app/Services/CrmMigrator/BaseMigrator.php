@@ -99,6 +99,23 @@ abstract class BaseMigrator
         return Helper::parseImportDate($value);
     }
 
+    /**
+     * The created_at of an imported contact: the source's signup date on the site clock.
+     *
+     * fc_subscribers.created_at holds site time, like every model timestamp. Sources send the
+     * date with an offset or Z; one without an offset is read as UTC. A missing or unreadable
+     * date becomes now.
+     *
+     * @param string|null $remoteDate signup date as the source sends it
+     * @return string Y-m-d H:i:s in site time
+     */
+    protected function contactCreatedAt($remoteDate)
+    {
+        $timestamp = $remoteDate ? strtotime((string)$remoteDate) : false;
+
+        return $timestamp ? wp_date('Y-m-d H:i:s', $timestamp) : current_time('mysql');
+    }
+
     public function getMergedData($remoteData, $fieldMaps)
     {
         $formattedData = [];

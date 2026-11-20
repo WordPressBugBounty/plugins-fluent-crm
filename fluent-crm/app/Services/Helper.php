@@ -430,6 +430,25 @@ class Helper
         return $emailBody;
     }
 
+    /**
+     * Whether contacts can be imported from WordPress users.
+     *
+     * @return bool
+     */
+    public static function isWpUserImportEnabled()
+    {
+        /**
+         * Whether contacts can be imported from WordPress users. A host whose users never see WordPress can turn it
+         * off: the "WordPress Users" import source goes, the import request is refused, and the contacts welcome
+         * screen stops mentioning WordPress users.
+         *
+         * @since 3.3.2
+         *
+         * @param bool $enabled Default true.
+         */
+        return (bool) apply_filters('fluent_crm/wp_user_import', true);
+    }
+
     public static function getProfileSections()
     {
         $sections = [
@@ -862,7 +881,7 @@ class Helper
             'design_template'         => 'simple',
             'email_body'              => '<h2>' . esc_html__('Please confirm your subscription', 'fluent-crm') . '</h2><p><a style="color: #ffffff; background-color: #454545; font-size: 16px; border-radius: 5px; text-decoration: none; font-weight: normal; font-style: normal; padding: 0.8rem 1rem; border-color: #0072ff;" href="#activate_link#">' . esc_html__('Yes, subscribe me to the mailing list', 'fluent-crm') . '</a></p><p>&nbsp;</p><p>' . esc_html__('If you received this email by mistake, simply delete it. You won\'t be subscribed if you don\'t click the confirmation link above.', 'fluent-crm') . '</p><p>' . esc_html__('For questions about this list, please contact:', 'fluent-crm') . '<br />' . $businessEmail . '</p>',
             'after_confirmation_type' => 'message',
-            'after_confirm_message'   => '<h2>' . esc_html__('Subscription confirmed', 'fluent-crm') . '</h2><p>' . esc_html__('Your subscription to our list has been confirmed.', 'fluent-crm') . '</p><p>' . esc_html__('Thank you for subscribing!', 'fluent-crm') . '</p><p>&nbsp;</p><p>' . $businessName . '</p><p>' . $businessAddress . '</p><p>&nbsp;</p><p><a style="color: #ffffff; background-color: #404040; font-size: 16px; border-radius: 5px; text-decoration: none; font-weight: normal; font-style: normal; padding: 0.8rem 1rem; border-color: #0072ff;" href="' . site_url() . '">' . esc_html__('Continue to our website', 'fluent-crm') . '</a></p>',
+            'after_confirm_message'   => '<h2>' . esc_html__('Subscription confirmed', 'fluent-crm') . '</h2><p>' . esc_html__('Your subscription to our list has been confirmed.', 'fluent-crm') . '</p><p>' . esc_html__('Thank you for subscribing!', 'fluent-crm') . '</p><p>&nbsp;</p><p>' . $businessName . '</p><p>' . $businessAddress . '</p><p>&nbsp;</p><p><a style="color: #ffffff; background-color: #404040; font-size: 16px; border-radius: 5px; text-decoration: none; font-weight: normal; font-style: normal; padding: 0.8rem 1rem; border-color: #0072ff;" href="' . self::getSiteUrl() . '">' . esc_html__('Continue to our website', 'fluent-crm') . '</a></p>',
             'after_conf_redirect_url' => '',
         ];
     }
@@ -2640,9 +2659,69 @@ class Helper
         return wp_parse_args($settings, $defaults);
     }
 
+    /**
+     * Whether URLs built now must be forced to https.
+     *
+     * True on a site whose WordPress Address is https while this request is not detected as
+     * https: cron, WP-CLI, background loopbacks and proxies that drop X-Forwarded-Proto. There
+     * site_url(), admin_url() and plugin URLs fall back to http, so emails would carry http
+     * links with contact hashes. An http site is never upgraded.
+     *
+     * @return bool
+     */
+    public static function shouldForceHttps()
+    {
+        return !is_ssl() && stripos((string)get_option('siteurl'), 'https://') === 0;
+    }
+
+    /**
+     * site_url() for URLs that leave the current request (email links, webhook URLs).
+     *
+     * @param string      $path
+     * @param string|null $scheme An explicit scheme or WordPress context is passed through as is.
+     * @return string
+     */
     public static function getSiteUrl($path = '', $scheme = null)
     {
-        return site_url($path, $scheme);
+        return site_url($path, $scheme === null && self::shouldForceHttps() ? 'https' : $scheme);
+    }
+
+    /**
+     * admin_url() for URLs that leave the current request: background loopbacks and admin
+     * links in notification emails. Without FORCE_SSL_ADMIN, admin_url() is http in cron, and a
+     * loopback to an http URL that redirects to https never runs its job.
+     *
+     * @param string $path
+     * @return string
+     */
+    public static function getAdminUrl($path = '')
+    {
+        return admin_url($path, self::shouldForceHttps() ? 'https' : 'admin');
+    }
+
+    /** Option holding when this server last failed to reach itself over https. */
+    const HTTPS_LOOPBACK_FAILED_OPTION = '_fcrm_https_loopback_failed_at';
+
+    /**
+     * admin-ajax.php URL for background requests this server sends to itself.
+     *
+     * https on an https site, so the job is not lost to an http to https redirect. If the
+     * server recently could not connect to itself over https (no local TLS listener, a
+     * container that maps the domain to 127.0.0.1), http is used for a day instead, the way
+     * WordPress spawns its own cron. Handler::fireNonBlockingRequest() records that failure.
+     *
+     * @return string
+     */
+    public static function getLoopbackUrl()
+    {
+        $url = self::getAdminUrl('admin-ajax.php');
+        $failedAt = (int)fluentCrmGetOptionCache(self::HTTPS_LOOPBACK_FAILED_OPTION);
+
+        if ($failedAt && (time() - $failedAt) < DAY_IN_SECONDS) {
+            return set_url_scheme($url, 'http');
+        }
+
+        return $url;
     }
 
     /**
@@ -2705,6 +2784,8 @@ class Helper
             'campaign_max_number'     => 50,
             'campaign_ids'            => [],
             'campaign_status'         => 'archived',
+            // Label IDs whose campaigns are hidden from the public archive list and archive links.
+            'campaign_excluded_label_ids' => [],
             'frontend_portal'         => 'no',
             'frontend_portal_slug'    => 'fluentcrm',
             'frontend_portal_render_type' => 'standalone',
@@ -2718,6 +2799,9 @@ class Helper
             'event_tracking'          => 'no',
             'abandoned_cart'          => 'no',
             'activity_log'            => 'no',
+            'audit_log'                => 'no',
+            'audit_log_retention_days' => 365,
+            'audit_log_store_ip'       => 'no',
             'messaging_module'        => 'no',
         ];
 
@@ -3537,6 +3621,41 @@ class Helper
         }
 
         return sanitize_title($slug, $fallback);
+    }
+
+    /**
+     * Sanitize a list or tag description for storage.
+     *
+     * The column is TINYTEXT (255 bytes), so the text is cut to 255 bytes on a character
+     * boundary: strict MySQL rejects a longer value and non-strict MySQL cuts it mid-character.
+     * Arrays and objects become an empty string.
+     *
+     * @param mixed $value Raw description from the request
+     * @return string Sanitized description, at most 255 bytes
+     */
+    public static function sanitizeSegmentDescription($value)
+    {
+        if (!is_scalar($value)) {
+            return '';
+        }
+
+        $description = sanitize_textarea_field((string)$value);
+
+        if (strlen($description) <= 255) {
+            return $description;
+        }
+
+        // WordPress polyfills mb_substr() but not mb_strcut(), so fall back when mbstring is absent.
+        if (function_exists('mb_strcut')) {
+            return mb_strcut($description, 0, 255, 'UTF-8');
+        }
+
+        $description = mb_substr($description, 0, 255);
+        while (strlen($description) > 255) {
+            $description = mb_substr($description, 0, -1);
+        }
+
+        return $description;
     }
 
     /**

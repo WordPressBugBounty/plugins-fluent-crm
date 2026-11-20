@@ -56,6 +56,12 @@ class UsersController extends Controller
 
     public function importUsers(Request $request)
     {
+        if (!Helper::isWpUserImportEnabled()) {
+            return $this->sendError([
+                'message' => __('Importing WordPress users is turned off on this site.', 'fluent-crm')
+            ], 403);
+        }
+
         $inputs = $request->only([
             'map', 'tags', 'lists', 'roles', 'update', 'new_status', 'double_optin_email', 'import_silently'
         ]);

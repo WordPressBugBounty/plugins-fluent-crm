@@ -227,6 +227,9 @@ class ListsController extends Controller
     /**
      * Bulk store lists.
      *
+     * An item's description is saved when its key is sent; an empty string clears it. A missing
+     * or null description keeps the stored one, so a CSV without that column does not erase it.
+     *
      * @param \FluentCrm\Framework\Http\Request\Request $request
      * @return \WP_REST_Response
      */
@@ -247,9 +250,15 @@ class ListsController extends Controller
                 $list['slug'] = Helper::slugify($list['title']);
             }
 
+            $values = ['title' => sanitize_text_field($list['title'])];
+
+            if (isset($list['description'])) {
+                $values['description'] = Helper::sanitizeSegmentDescription($list['description']);
+            }
+
             $list = Lists::updateOrCreate(
                 ['slug' => sanitize_title($list['slug'], 'display')],
-                ['title' => sanitize_text_field($list['title'])]
+                $values
             );
 
             $createdIds[] = $list->id;
@@ -278,8 +287,10 @@ class ListsController extends Controller
      */
     public function remove(Request $request, $id)
     {
+        $list = Lists::find($id);
         Lists::where('id', $id)->delete();
-        do_action('fluent_crm/list_deleted', $id);
+        // The trailing $list (the deleted model, or null) lets listeners keep its title.
+        do_action('fluent_crm/list_deleted', $id, $list);
         do_action('fluentcrm_list_deleted', $id);
 
         return $this->send([
@@ -294,8 +305,9 @@ class ListsController extends Controller
         $listIds = array_unique(array_filter($listIds));
 
         foreach ($listIds as $listId) {
+            $list = Lists::find($listId);
             Lists::where('id', $listId)->delete();
-            do_action('fluent_crm/list_deleted', $listId);
+            do_action('fluent_crm/list_deleted', $listId, $list);
             do_action('fluentcrm_list_deleted', $listId);
         }
 

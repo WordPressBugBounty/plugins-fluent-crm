@@ -303,12 +303,37 @@ class Cleanup
     /**
      * A password reset link reached the user's address, which proves they own it.
      *
+     * When the address was a flagged self-change, also runs the contact sync that
+     * AutoSubscribeHandler::syncUserUpdate() skipped. The flag is the only record that this sync is
+     * pending, so a failed sync puts it back for the next reset to retry. The sync runs in one
+     * transaction: a retry only repeats the whole sync, including the email-changed hook that moves
+     * queued emails, when no part of a failed attempt was kept.
+     *
      * @param \WP_User $user
      */
     public function clearUnverifiedEmail($user)
     {
-        if ($user && !empty($user->ID)) {
-            delete_user_meta($user->ID, '_fcrm_unverified_email');
+        if (!$user || empty($user->ID)) {
+            return;
+        }
+
+        $flagged = get_user_meta($user->ID, '_fcrm_unverified_email', true);
+        delete_user_meta($user->ID, '_fcrm_unverified_email');
+
+        // Only a pending self-change has a skipped sync to replay; a plain reset changes no contact.
+        if (!$flagged || strtolower($flagged) !== strtolower($user->user_email)) {
+            return;
+        }
+
+        try {
+            fluentCrmDb()->beginTransaction();
+            (new AutoSubscribeHandler())->syncProvenEmailChange($user);
+            fluentCrmDb()->commit();
+        } catch (\Throwable $e) {
+            fluentCrmDb()->rollBack();
+            // The password is already changed, so do not break the reset page over the contact sync.
+            update_user_meta($user->ID, '_fcrm_unverified_email', $flagged);
+            Helper::debugLog('Contact sync after a password reset failed', $e->getMessage(), 'error');
         }
     }
 

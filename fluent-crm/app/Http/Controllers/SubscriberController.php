@@ -12,6 +12,7 @@ use FluentCrm\App\Models\Funnel;
 use FluentCrm\App\Models\Subscriber;
 use FluentCrm\App\Models\SubscriberNote;
 use FluentCrm\App\Models\SubscriberPivot;
+use FluentCrm\App\Services\Audit;
 use FluentCrm\App\Services\AutoSubscribe;
 use FluentCrm\App\Services\ContactQuickPins;
 use FluentCrm\App\Services\ContactSearch;
@@ -143,8 +144,9 @@ class SubscriberController extends Controller
 
         if (!$subscriber) {
             return $this->sendError([
-                'message' => __('Contact not found', 'fluent-crm')
-            ]);
+                'message' => __('Contact not found', 'fluent-crm'),
+                'code'    => 'contact_not_found'
+            ], 404);
         }
 
         if (in_array('commerce_stat', $with)) {
@@ -1414,6 +1416,14 @@ class SubscriberController extends Controller
             ]);
         }
 
+        /**
+         * Fires before a contacts bulk action runs on one batch of contacts.
+         *
+         * @param string $actionName e.g. add_to_tags, change_contact_status, delete_contacts.
+         * @param int[]  $subscriberIds This batch only; select-all runs arrive in several batches.
+         */
+        do_action('fluent_crm/contacts_bulk_action', $actionName, $subscriberIds);
+
         if ($actionName == 'delete_contacts') {
             Helper::deleteContacts($subscriberIds);
             $result = [
@@ -1433,9 +1443,15 @@ class SubscriberController extends Controller
                     ->pluck('id')
                     ->toArray();
             }
-            if ($subscriberIds) {
-                Helper::sendDoubleOptin($subscriberIds);
+            $sent = 0;
+            $subscribers = Subscriber::whereIn('id', $subscriberIds)->where('status', '!=', 'subscribed')->get();
+            foreach ($subscribers as $subscriber) {
+                if ($subscriber->sendDoubleOptinEmail()) {
+                    $sent++;
+                }
             }
+            $this->recordBulkAction($actionName, $sent);
+
             return $this->sendSuccess([
                 'last_contact_id'    => $lastContactId,
                 'completed_contacts' => count($subscriberIds),
@@ -1479,6 +1495,8 @@ class SubscriberController extends Controller
             }
 
             $sequence->subscribe($validSubscribers);
+            $this->recordBulkAction($actionName, count($validSubscribers));
+
             return [
                 'last_contact_id'    => $lastContactId,
                 'completed_contacts' => count($subscriberIds),
@@ -1527,6 +1545,8 @@ class SubscriberController extends Controller
                     }
                 }
             }
+            $this->recordBulkAction($actionName, count($validSubscribers));
+
             return [
                 'last_contact_id'    => $lastContactId,
                 'completed_contacts' => count($subscriberIds),
@@ -1575,6 +1595,8 @@ class SubscriberController extends Controller
                     }
                 }
             }
+            $this->recordBulkAction($actionName, count($validSubscribers));
+
             return [
                 'last_contact_id'    => $lastContactId,
                 'completed_contacts' => count($subscriberIds),
@@ -1592,12 +1614,16 @@ class SubscriberController extends Controller
 
             $subscribers = Subscriber::whereIn('id', $subscriberIds)->get();
 
+            $changed = 0;
             foreach ($subscribers as $subscriber) {
                 $oldStatus = $subscriber->status;
                 if ($oldStatus != $newStatus) {
                     $subscriber->updateStatus($newStatus);
+                    $changed++;
                 }
             }
+
+            $this->recordBulkAction($actionName, $changed);
 
             return [
                 'last_contact_id'    => $lastContactId,
@@ -1648,6 +1674,8 @@ class SubscriberController extends Controller
                 ], $subscriber);
             }
 
+            $this->recordBulkAction($actionName, count($validSubscribers));
+
             return [
                 'last_contact_id'    => $lastContactId,
                 'completed_contacts' => count($subscriberIds),
@@ -1663,6 +1691,7 @@ class SubscriberController extends Controller
                     'message' => __('Please select a new type', 'fluent-crm')
                 ]);
             }
+            $changed = 0;
             foreach ($subscribers as $subscriber) {
                 $oldType = $subscriber->contact_type;
                 if ($oldType != $newType) {
@@ -1670,8 +1699,11 @@ class SubscriberController extends Controller
                     $subscriber->save();
                     do_action('fluentcrm_subscriber_contact_type_to_' . $newType, $subscriber, $oldType);
                     do_action('fluent_crm/subscriber_contact_type_to_' . $newType, $subscriber, $oldType);
+                    $changed++;
                 }
             }
+
+            $this->recordBulkAction($actionName, $changed);
 
             return [
                 'last_contact_id'    => $lastContactId,
@@ -1727,6 +1759,8 @@ class SubscriberController extends Controller
 
                 $subscriber->syncCustomFieldValues([$customFieldKey => $newValue], true, $customFieldDefinitions);
             }
+
+            $this->recordBulkAction($actionName, count($subscribers));
 
             return [
                 'last_contact_id'    => $lastContactId,
@@ -1792,11 +1826,27 @@ class SubscriberController extends Controller
             $subscriber->{$method}($options);
         }
 
+        $this->recordBulkAction($actionName, count($subscribers));
+
         return [
             'last_contact_id'    => $lastContactId,
             'completed_contacts' => count($subscriberIds),
             'message'            => __('The selected bulk action has been completed.', 'fluent-crm')
         ];
+    }
+
+    /**
+     * Audit the processed contact count after a built-in bulk action completes.
+     * Contact deletes use the existing delete hook to capture details before removal.
+     */
+    private function recordBulkAction($actionName, $count)
+    {
+        if ($count > 0 && get_current_user_id()) {
+            Audit::log('contacts.bulk_action', [
+                'object_title' => $actionName,
+                'data' => ['action' => $actionName, 'count' => $count],
+            ]);
+        }
     }
 
     /**

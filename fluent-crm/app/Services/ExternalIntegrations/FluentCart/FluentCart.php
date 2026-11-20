@@ -92,6 +92,7 @@ class FluentCart
 
         add_filter('fluent_crm/funnel_icons', [$this, 'addCartIcon'], 10 , 1);
         add_filter('fluent_crm/purchase_history_fluent_cart', [$this, 'purchaseHistory'], 10, 2);
+        add_filter('fluent_crm/mcp_purchase_history_fluent_cart', [$this, 'purchaseHistoryData'], 10, 2);
         add_filter('fluent_crm/dynamic_contact_item_view_fluent_cart', [$this, 'getFluentCartOrderDetails'], 10, 3);
 
         add_filter('fluent_crm/smartcode_group_callback_cart_order', [SmartCodeParser::class, 'parseCartOrder'], 10, 4);
@@ -180,6 +181,54 @@ class FluentCart
             ],
         ];
 
+    }
+
+    /**
+     * A contact's latest orders as plain data for the MCP get-contact tool: ISO 8601 dates with
+     * the site offset and amounts as numbers in the order currency. purchaseHistory() returns
+     * the same orders as display strings for the profile tab.
+     *
+     * @param mixed      $data       Default null.
+     * @param Subscriber $subscriber Current contact.
+     * @return array{total: int, orders: array}
+     */
+    public function purchaseHistoryData($data, $subscriber)
+    {
+        $customer = Customer::where('email', $subscriber->email)->first();
+        if (!$customer) {
+            return ['total' => 0, 'orders' => []];
+        }
+
+        $ordersQuery = Order::where('customer_id', $customer->id);
+        $total = (int) $ordersQuery->count();
+
+        $isoTime = function ($gmtDate) {
+            if (!$gmtDate) {
+                return null;
+            }
+            if ($gmtDate instanceof \DateTimeInterface) {
+                $gmtDate = $gmtDate->format('Y-m-d H:i:s');
+            }
+            return get_date_from_gmt((string) $gmtDate, 'c');
+        };
+
+        $orders = [];
+        foreach ($ordersQuery->orderBy('id', 'DESC')->limit(10)->get() as $order) {
+            $orders[] = [
+                'order_id'       => (int) $order->id,
+                'status'         => (string) $order->status,
+                'payment_status' => (string) $order->payment_status,
+                'currency'       => (string) $order->currency,
+                // FluentCart stores amounts in cents.
+                'total'          => round(((float) $order->total_amount) / 100, 2),
+                'total_paid'     => round(((float) $order->total_paid) / 100, 2),
+                'total_refund'   => round(((float) $order->total_refund) / 100, 2),
+                'created_at'     => $isoTime($order->created_at),
+                'completed_at'   => $isoTime($order->completed_at),
+            ];
+        }
+
+        return ['total' => $total, 'orders' => $orders];
     }
 
     /**

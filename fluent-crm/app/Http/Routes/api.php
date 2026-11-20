@@ -27,6 +27,7 @@ use FluentCrm\App\Http\Controllers\UsersController;
 use FluentCrm\App\Http\Controllers\FormsController;
 use FluentCrm\App\Http\Controllers\DocsController;
 use FluentCrm\App\Http\Controllers\OptionsController;
+use FluentCrm\App\Http\Controllers\AuditLogController;
 use FluentCrm\App\Http\Controllers\SystemLogController;
 use FluentCrm\App\Http\Controllers\MigratorController;
 use FluentCrm\App\Modules\AbandonCart\AbandonCartController;
@@ -361,6 +362,11 @@ $router->prefix('setting')->withPolicy('SettingsPolicy')->group(function ($route
     $router->get('system-logs/export', [SystemLogController::class, 'export']);
     $router->delete('system-logs/reset', [SystemLogController::class, 'deleteAll']);
 
+    $router->get('audit-logs', [AuditLogController::class, 'index']);
+    $router->get('audit-logs/filters', [AuditLogController::class, 'filters']);
+    $router->post('audit-logs/export', [AuditLogController::class, 'export']);
+    $router->delete('audit-logs', [AuditLogController::class, 'purgeAuditLogs']);
+
     // will be added in future
     // $router->get('activity-logs', [ActivityLogController::class, 'index']);
     // $router->get('activity-logs/reset', [ActivityLogController::class, 'deleteAll']);
@@ -387,6 +393,7 @@ $router->prefix('mcp')->withPolicy('SettingsPolicy')->group(function ($router) {
     $router->get('status', [MCPSettingsController::class, 'status']);
     $router->post('toggle', [MCPSettingsController::class, 'toggle']);
     $router->post('install-adapter', [MCPSettingsController::class, 'installAdapter']);
+    $router->post('hub/enable', [MCPSettingsController::class, 'enableHub']);
     $router->get('config-snippet', [MCPSettingsController::class, 'getConfigSnippet']);
 });
 

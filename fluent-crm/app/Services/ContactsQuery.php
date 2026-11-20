@@ -29,7 +29,8 @@ class ContactsQuery
      * The list, its counts, prev/next and select-all bulk actions all build their query here.
      *
      * @param array $params The list's params: filter_type, search,
-     *   search_custom_fields, sort_by, sort_type, tags, lists, statuses, company_ids,
+     *   search_custom_fields, sort_by, sort_type, tags, lists, statuses, segment, company_ids,
+     *   created_within, commerce_exists,
      *   advanced_filters (JSON or array), has_commerce, custom_fields.
      * @return array
      */
@@ -73,6 +74,9 @@ class ContactsQuery
             $args['tags'] = $ids('tags');
             $args['lists'] = $ids('lists');
             $args['statuses'] = $ids('statuses');
+            $args['segment'] = $scalar('segment');
+            $args['created_within'] = sanitize_key($scalar('created_within'));
+            $args['commerce_exists'] = $flag('commerce_exists');
         }
 
         return $args;
@@ -103,6 +107,8 @@ class ContactsQuery
             'tags'               => [],
             'lists'              => [],
             'statuses'           => [],
+            // Dynamic segment as "slug:id", e.g. "custom_segment:12" or "wp_users:0".
+            'segment'            => '',
             'has_commerce'       => false,
             'custom_fields'      => false,
             // Also match search text against custom-field values; separate from `custom_fields`.
@@ -111,6 +117,10 @@ class ContactsQuery
             'offset'             => false,
             'contact_status'     => '',
             'contact_type'       => '',
+            // today, 7_days or 30_days: created on or after that point in site time.
+            'created_within'     => '',
+            // Only contacts with a purchase record for the active commerce provider.
+            'commerce_exists'    => false,
             'company_ids'        => [],
             'contact_ids'        => [],
             'emails'             => []
@@ -205,6 +215,10 @@ class ContactsQuery
             }
         }
 
+        if ($this->args['segment']) {
+            $this->filterBySegment($subscribersQuery, $this->args['segment']);
+        }
+
         if ($this->args['has_commerce']) {
             /**
              * Filter the commerce provider for quering contacts in FluentCRM.
@@ -236,6 +250,29 @@ class ContactsQuery
             $subscribersQuery->filterByCompanies($this->args['company_ids']);
         }
 
+        if ($this->args['created_within']) {
+            $since = static::createdSince($this->args['created_within']);
+            if ($since) {
+                $subscribersQuery->where('created_at', '>=', $since);
+            } else {
+                // Unknown range: match nothing rather than everything, since these args drive bulk deletes.
+                $subscribersQuery->whereRaw('1 = 0');
+            }
+        }
+
+        if ($this->args['commerce_exists']) {
+            /** This filter is documented above, under has_commerce. */
+            $commerceProvider = apply_filters('fluentcrm_commerce_provider', '');
+            if ($commerceProvider && defined('FLUENTCAMPAIGN')) {
+                $subscribersQuery->whereHas('contact_commerce', function ($q) use ($commerceProvider) {
+                    $q->where('provider', $commerceProvider);
+                });
+            } else {
+                // No commerce data source: no contact can have purchases.
+                $subscribersQuery->whereRaw('1 = 0');
+            }
+        }
+
         if ($this->args['contact_ids'] && is_array($this->args['contact_ids']) && !empty($this->args['contact_ids'])) {
             $subscribersQuery->whereIn('id', $this->args['contact_ids']);
         }
@@ -246,6 +283,28 @@ class ContactsQuery
         }
 
         $this->model = $subscribersQuery;
+    }
+
+    /**
+     * Start of a "created within" range, in site time like created_at.
+     *
+     * @param string $range today, 7_days or 30_days
+     * @return string|null 'Y-m-d H:i:s', or null for an unknown range
+     */
+    public static function createdSince($range)
+    {
+        $days = ['today' => 0, '7_days' => 7, '30_days' => 30];
+        if (!isset($days[$range])) {
+            return null;
+        }
+
+        // current_time('timestamp') is shifted to site time, so gmdate() formats it as site time.
+        $now = current_time('timestamp');
+        if (!$days[$range]) {
+            return gmdate('Y-m-d 00:00:00', $now);
+        }
+
+        return gmdate('Y-m-d H:i:s', $now - $days[$range] * DAY_IN_SECONDS);
     }
 
     public function get()
@@ -309,6 +368,36 @@ class ContactsQuery
         }
 
         return $subscribers;
+    }
+
+    /**
+     * Narrow the query to the contacts of one dynamic segment. Pro only.
+     *
+     * Segments are registered by FluentCampaign Pro on the
+     * `fluentcrm_dynamic_segment_{slug}` filter, which returns the segment's
+     * contact query as `model`. Without Pro, or for an unknown segment, the
+     * query matches nothing rather than ignoring the segment: these args also
+     * scope select-all bulk actions, deletes included.
+     *
+     * @param \FluentCrm\Framework\Database\Orm\Builder $query
+     * @param string $segment "slug:id"
+     */
+    private function filterBySegment($query, $segment)
+    {
+        $parts = explode(':', (string)$segment, 2);
+        $slug = sanitize_key($parts[0]);
+        $id = isset($parts[1]) ? (int)$parts[1] : 0;
+
+        /** This filter is documented in app/Models/Campaign.php */
+        $details = ($slug && defined('FLUENTCAMPAIGN')) ? apply_filters('fluentcrm_dynamic_segment_' . $slug, null, $id, ['model' => true]) : null;
+        $model = is_array($details) ? Arr::get($details, 'model') : null;
+
+        if (!$model) {
+            $query->whereRaw('1 = 0');
+            return;
+        }
+
+        $query->whereIn('id', $model->toBase()->reorder()->select('id'));
     }
 
     private function formatAdvancedFilters()

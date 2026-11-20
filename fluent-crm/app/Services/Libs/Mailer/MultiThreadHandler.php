@@ -195,7 +195,7 @@ class MultiThreadHandler extends BaseHandler
             $url = add_query_arg([
                 'action' => 'fluentcrm-post-multi-thread-send-now',
                 'time'   => time()
-            ], admin_url('admin-ajax.php'));
+            ], Helper::getLoopbackUrl());
 
             Handler::fireNonBlockingRequest($url, [
                 'campaign_id' => null,

@@ -117,7 +117,7 @@
             '_fc-bits-ui.js'
         ],
         'dynamicImports' => [
-            'resources/v3app/src/Modules/Settings/parts/CustomContactFields.vue'
+            'resources/admin/Modules/Settings/parts/CustomContactFields.vue'
         ]
     ],
     '_CompanyInfoSide.js' => [
@@ -272,7 +272,7 @@
             '__MergeCodes.js'
         ],
         'dynamicImports' => [
-            'resources/v3app/src/Modules/Contacts/RichFilters/_RichFilterContainer.vue'
+            'resources/admin/Modules/Contacts/RichFilters/_RichFilterContainer.vue'
         ]
     ],
     '_Filterer.js' => [
@@ -315,7 +315,7 @@
             '__IntlTelInput.js'
         ],
         'dynamicImports' => [
-            'resources/v3app/src/Modules/Profile/Parts/_CustomFields.vue'
+            'resources/admin/Modules/Profile/Parts/_CustomFields.vue'
         ]
     ],
     '_GenericPromo.js' => [
@@ -351,6 +351,7 @@
         'imports' => [
             '_vendor-element-plus.js',
             '_fc-bits-ui.js',
+            '_fc-bits.js',
             '_vendor.js'
         ]
     ],
@@ -442,7 +443,7 @@
             '_fc-bits-ui.js'
         ],
         'dynamicImports' => [
-            'resources/v3app/src/Modules/Contacts/RichFilters/Filters.vue'
+            'resources/admin/Modules/Contacts/RichFilters/Filters.vue'
         ]
     ],
     '_RecipientTaggerForm.js' => [
@@ -455,7 +456,7 @@
             '_fc-bits-ui.js'
         ],
         'dynamicImports' => [
-            'resources/v3app/src/Modules/Contacts/RichFilters/Filters.vue'
+            'resources/admin/Modules/Contacts/RichFilters/Filters.vue'
         ]
     ],
     '_RenameTitle.js' => [
@@ -571,8 +572,8 @@
             '_DataTable.js',
             '_IconButton.js',
             '_BulkOptionList.js',
-            'resources/v3app/src/Modules/Contacts/Filter/FilterPopover.vue',
-            'resources/v3app/src/Modules/Contacts/Filter/ActiveFiltersBar.vue',
+            'resources/admin/Modules/Contacts/Filter/FilterPopover.vue',
+            'resources/admin/Modules/Contacts/Filter/ActiveFiltersBar.vue',
             '_Badge.js',
             '_contacts.js',
             '_relations.js',
@@ -584,7 +585,7 @@
         'name' => '_CustomSegementSettings',
         'imports' => [
             '_vendor-element-plus.js',
-            'resources/v3app/src/Modules/Contacts/RichFilters/Filters.vue',
+            'resources/admin/Modules/Contacts/RichFilters/Filters.vue',
             '_fc-bits-ui.js',
             '_vendor.js'
         ]
@@ -742,15 +743,6 @@
             '_fc-bits-ui.js'
         ]
     ],
-    '__conditions.js' => [
-        'file' => '_conditions.js',
-        'name' => '_conditions',
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_vendor.js',
-            '_fc-bits-ui.js'
-        ]
-    ],
     '__eChart.js' => [
         'file' => '_eChart.js',
         'name' => '_eChart',
@@ -775,6 +767,15 @@
     '_clipboard.js' => [
         'file' => 'clipboard.js',
         'name' => 'clipboard'
+    ],
+    '_conditionValidation.js' => [
+        'file' => 'conditionValidation.js',
+        'name' => 'conditionValidation',
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_vendor.js',
+            '_fc-bits-ui.js'
+        ]
     ],
     '_contacts.js' => [
         'file' => 'contacts.js',
@@ -848,7 +849,10 @@
     ],
     '_rest-download.js' => [
         'file' => 'rest-download.js',
-        'name' => 'rest-download'
+        'name' => 'rest-download',
+        'imports' => [
+            '_fc-bits.js'
+        ]
     ],
     '_smartCodeLevels.js' => [
         'file' => 'smartCodeLevels.js',
@@ -878,6 +882,244 @@
         'file' => 'flags@2x.webp',
         'src' => 'node_modules/.pnpm/intl-tel-input@26.9.2/node_modules/intl-tel-input/build/img/flags@2x.webp'
     ],
+    'resources/admin/Modules/Companies/AllCompanies.vue' => [
+        'file' => 'admin/Modules/Companies/AllCompanies.js',
+        'name' => 'AllCompanies',
+        'src' => 'resources/admin/Modules/Companies/AllCompanies.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_CompanyInfoSide.js',
+            '_CsvImportStep.js',
+            '_GenericPromo2.js',
+            '_vendor.js',
+            '_fc-bits-ui.js',
+            '_rest-download.js',
+            '_Filterer2.js',
+            '_data_config.js',
+            '_Searcher.js',
+            '_PaginationBar.js',
+            '_DataTable.js',
+            '_FloatingBulkActionShell.js',
+            '_Confirm2.js',
+            '_PageHeader.js',
+            '_CompanyEditForm.js',
+            '_fc-bits.js',
+            '_BaseCard.js',
+            '_Error.js',
+            '_PromoCard.js'
+        ]
+    ],
+    'resources/admin/Modules/Companies/CompaniesRoute.vue' => [
+        'file' => 'admin/Modules/Companies/CompaniesRoute.js',
+        'name' => 'CompaniesRoute',
+        'src' => 'resources/admin/Modules/Companies/CompaniesRoute.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor.js',
+            '_fc-bits-ui.js',
+            '_vendor-element-plus.js'
+        ]
+    ],
+    'resources/admin/Modules/Companies/CompanyActivities.vue' => [
+        'file' => 'admin/Modules/Companies/CompanyActivities.js',
+        'name' => 'CompanyActivities',
+        'src' => 'resources/admin/Modules/Companies/CompanyActivities.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_Confirm2.js',
+            '__FormBuilder2.js',
+            '_FloatingBulkActionShell.js',
+            '_clipboard.js',
+            '_vendor.js',
+            '_fc-bits-ui.js',
+            '_rest-download.js',
+            '__OptionSelector.js',
+            '_smartCodeLevels.js',
+            '_input-popover-dropdown.js',
+            '_CustomIcon.js',
+            '_data_config.js',
+            '_fc-bits.js'
+        ]
+    ],
+    'resources/admin/Modules/Companies/CompanyContacts.vue' => [
+        'file' => 'admin/Modules/Companies/CompanyContacts.js',
+        'name' => 'CompanyContacts',
+        'src' => 'resources/admin/Modules/Companies/CompanyContacts.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '__ContactsTable.js',
+            '_vendor.js',
+            '_fc-bits-ui.js',
+            '_FormHandler.js',
+            '_Filterer2.js',
+            '_data_config.js',
+            '_fc-bits.js',
+            '_Searcher.js',
+            '_PaginationBar.js',
+            '_DataTable.js',
+            '_IconButton.js',
+            '_BulkOptionList.js',
+            'resources/admin/Modules/Contacts/Filter/FilterPopover.vue',
+            'resources/admin/Modules/Contacts/Filter/ActiveFiltersBar.vue',
+            '_Badge.js',
+            '_contacts.js',
+            '_relations.js',
+            '_clipboard.js',
+            '_CompanyInfoSideContact.js',
+            '_CompanyEditForm.js',
+            '__OptionSelector.js',
+            '__IntlTelInput.js'
+        ]
+    ],
+    'resources/admin/Modules/Companies/CompanyExternalView.vue' => [
+        'file' => 'admin/Modules/Companies/CompanyExternalView.js',
+        'name' => 'CompanyExternalView',
+        'src' => 'resources/admin/Modules/Companies/CompanyExternalView.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_vendor.js',
+            '_fc-bits-ui.js'
+        ]
+    ],
+    'resources/admin/Modules/Companies/ViewCompany.vue' => [
+        'file' => 'admin/Modules/Companies/ViewCompany.js',
+        'name' => 'ViewCompany',
+        'src' => 'resources/admin/Modules/Companies/ViewCompany.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_CompanyInfoSide.js',
+            '_PageHeader.js',
+            '_Confirm2.js',
+            '_vendor.js',
+            '_fc-bits-ui.js',
+            '_data_config.js',
+            '_fc-bits.js',
+            '_CompanyEditForm.js',
+            '_BaseCard.js'
+        ]
+    ],
+    'resources/admin/Modules/Contacts/ContactGroups.vue' => [
+        'file' => 'admin/Modules/Contacts/ContactGroups.js',
+        'name' => 'ContactGroups',
+        'src' => 'resources/admin/Modules/Contacts/ContactGroups.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_ContactHeaderPopNav.js',
+            '_vendor.js',
+            '_fc-bits-ui.js',
+            '_vendor-element-plus.js'
+        ]
+    ],
+    'resources/admin/Modules/Contacts/Contacts.vue' => [
+        'file' => 'admin/Modules/Contacts/Contacts.js',
+        'name' => 'Contacts',
+        'src' => 'resources/admin/Modules/Contacts/Contacts.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_Adder.js',
+            '_ProBadge.js',
+            '_vendor.js',
+            '_fc-bits-ui.js',
+            '_CsvImportStep.js',
+            '__FormBuilder2.js',
+            '__OptionSelector.js',
+            '_FormHandler.js',
+            '__ImportRunner.js',
+            '_Exporter.js',
+            '_contacts.js',
+            '__ContactsTable.js',
+            'resources/admin/Modules/Contacts/RichFilters/Filters.vue',
+            '_PromoCard.js',
+            '_ContactHeaderPopNav.js',
+            '_PageHeader.js',
+            '_fc-bits.js',
+            '_Error.js',
+            '_smartCodeLevels.js',
+            '_input-popover-dropdown.js',
+            '_CustomIcon.js',
+            '_data_config.js',
+            '_CompanyInfoSideContact.js',
+            '_CompanyEditForm.js',
+            '__IntlTelInput.js',
+            '__FormBuilder.js',
+            '_PhotoWidget.js',
+            '_input-popover-dropdown2.js',
+            '__AjaxSelector.js',
+            '__VerifiedEmailInput.js',
+            '_csvCell.js',
+            '_GenericPromo.js',
+            '_Filterer2.js',
+            '_Searcher.js',
+            '_PaginationBar.js',
+            '_DataTable.js',
+            '_IconButton.js',
+            '_BulkOptionList.js',
+            'resources/admin/Modules/Contacts/Filter/FilterPopover.vue',
+            'resources/admin/Modules/Contacts/Filter/ActiveFiltersBar.vue',
+            '_Badge.js',
+            '_relations.js',
+            '_clipboard.js',
+            '__TaxonomyTermsSelector.js'
+        ]
+    ],
+    'resources/admin/Modules/Contacts/Filter/ActiveFiltersBar.vue' => [
+        'file' => 'admin/Modules/Contacts/Filter/ActiveFiltersBar.js',
+        'name' => 'ActiveFiltersBar',
+        'src' => 'resources/admin/Modules/Contacts/Filter/ActiveFiltersBar.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            'resources/admin/Modules/Contacts/Filter/FilterPopover.vue',
+            '_fc-bits-ui.js',
+            '_vendor.js'
+        ]
+    ],
+    'resources/admin/Modules/Contacts/Filter/FilterPopover.vue' => [
+        'file' => 'admin/Modules/Contacts/Filter/FilterPopover.js',
+        'name' => 'FilterPopover',
+        'src' => 'resources/admin/Modules/Contacts/Filter/FilterPopover.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_fc-bits-ui.js',
+            '_vendor.js'
+        ]
+    ],
+    'resources/admin/Modules/Contacts/RichFilters/Filters.vue' => [
+        'file' => 'admin/Modules/Contacts/RichFilters/Filters.js',
+        'name' => 'Filters',
+        'src' => 'resources/admin/Modules/Contacts/RichFilters/Filters.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_vendor.js',
+            '__AjaxSelector.js',
+            '__TaxonomyTermsSelector.js',
+            '__OptionSelector.js',
+            '_fc-bits-ui.js'
+        ]
+    ],
+    'resources/admin/Modules/Contacts/RichFilters/_RichFilterContainer.vue' => [
+        'file' => 'admin/Modules/Contacts/RichFilters/_RichFilterContainer.js',
+        'name' => '_RichFilterContainer',
+        'src' => 'resources/admin/Modules/Contacts/RichFilters/_RichFilterContainer.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            'resources/admin/Modules/Contacts/RichFilters/Filters.vue',
+            '_vendor.js',
+            '_fc-bits-ui.js',
+            '__AjaxSelector.js',
+            '__TaxonomyTermsSelector.js',
+            '__OptionSelector.js'
+        ]
+    ],
     'resources/admin/Modules/Dashboard/Dashboard.vue' => [
         'file' => 'admin/Modules/Dashboard/Dashboard.js',
         'name' => 'Dashboard',
@@ -886,6 +1128,7 @@
         'imports' => [
             '_vendor-element-plus.js',
             '_vendor.js',
+            '_fc-bits.js',
             '_campaignStats.js',
             '__eChart.js',
             '_data_config.js',
@@ -895,8 +1138,7 @@
             '_Badge.js',
             '_BaseCard.js',
             '_StatCard.js',
-            '_fluentcrm-logo.js',
-            '_fc-bits.js'
+            '_fluentcrm-logo.js'
         ]
     ],
     'resources/admin/Modules/Dashboard/NoPermission.vue' => [
@@ -922,6 +1164,77 @@
             '_BaseCard.js'
         ]
     ],
+    'resources/admin/Modules/DynamicSegments/AllSegments.vue' => [
+        'file' => 'admin/Modules/DynamicSegments/AllSegments.js',
+        'name' => 'AllSegments',
+        'src' => 'resources/admin/Modules/DynamicSegments/AllSegments.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_Confirm.js',
+            '_fc-bits-ui.js',
+            '_PageHeader.js',
+            '_DataTable.js',
+            '_vendor.js',
+            '_GenericPromo2.js',
+            '_rest-download.js',
+            '_PromoCard.js',
+            '_fc-bits.js'
+        ]
+    ],
+    'resources/admin/Modules/DynamicSegments/CreateCustomSegment.vue' => [
+        'file' => 'admin/Modules/DynamicSegments/CreateCustomSegment.js',
+        'name' => 'CreateCustomSegment',
+        'src' => 'resources/admin/Modules/DynamicSegments/CreateCustomSegment.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '__CustomSegementSettings.js',
+            '_PageHeader.js',
+            '_vendor.js',
+            '_fc-bits-ui.js',
+            'resources/admin/Modules/Contacts/RichFilters/Filters.vue',
+            '__AjaxSelector.js',
+            '__TaxonomyTermsSelector.js',
+            '__OptionSelector.js'
+        ]
+    ],
+    'resources/admin/Modules/DynamicSegments/SegmentViewer.vue' => [
+        'file' => 'admin/Modules/DynamicSegments/SegmentViewer.js',
+        'name' => 'SegmentViewer',
+        'src' => 'resources/admin/Modules/DynamicSegments/SegmentViewer.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '__CustomSegementSettings.js',
+            '__ContactsTable.js',
+            '_Exporter.js',
+            '_fc-bits-ui.js',
+            '_PageHeader.js',
+            '_vendor.js',
+            'resources/admin/Modules/Contacts/RichFilters/Filters.vue',
+            '__AjaxSelector.js',
+            '__TaxonomyTermsSelector.js',
+            '__OptionSelector.js',
+            '_Filterer2.js',
+            '_data_config.js',
+            '_fc-bits.js',
+            '_Searcher.js',
+            '_PaginationBar.js',
+            '_DataTable.js',
+            '_IconButton.js',
+            '_BulkOptionList.js',
+            'resources/admin/Modules/Contacts/Filter/FilterPopover.vue',
+            'resources/admin/Modules/Contacts/Filter/ActiveFiltersBar.vue',
+            '_Badge.js',
+            '_contacts.js',
+            '_relations.js',
+            '_clipboard.js',
+            '_csvCell.js',
+            '_GenericPromo.js',
+            '_PromoCard.js'
+        ]
+    ],
     'resources/admin/Modules/Email/AllEmails.vue' => [
         'file' => 'admin/Modules/Email/AllEmails.js',
         'name' => 'AllEmails',
@@ -937,8 +1250,8 @@
             '_vendor.js',
             '_DataTable.js',
             '_FloatingBulkActionShell.js',
-            'resources/v3app/src/Modules/Contacts/Filter/FilterPopover.vue',
-            'resources/v3app/src/Modules/Contacts/Filter/ActiveFiltersBar.vue',
+            'resources/admin/Modules/Contacts/Filter/FilterPopover.vue',
+            'resources/admin/Modules/Contacts/Filter/ActiveFiltersBar.vue',
             '_Badge.js',
             '_emailPermissions.js',
             '_PreviewIframeBuilder.js'
@@ -1011,9 +1324,9 @@
             '_CampaignSubjectLines.js'
         ],
         'dynamicImports' => [
-            'resources/v3app/src/Modules/Labels/Labels.vue',
-            'resources/v3app/src/Modules/Contacts/Filter/ActiveFiltersBar.vue',
-            'resources/v3app/src/Modules/Contacts/Filter/FilterPopover.vue'
+            'resources/admin/Modules/Labels/Labels.vue',
+            'resources/admin/Modules/Contacts/Filter/ActiveFiltersBar.vue',
+            'resources/admin/Modules/Contacts/Filter/FilterPopover.vue'
         ]
     ],
     'resources/admin/Modules/Email/Campaigns/ViewCampaign.vue' => [
@@ -1041,11 +1354,11 @@
             '_Badge.js',
             '_FloatingBulkActionShell.js',
             '_rest-download.js',
+            '_fc-bits.js',
             '_BulkOptionList.js',
             '_SettingsIcons.js',
             '_PromoCard.js',
-            '_CampaignSubjectLines.js',
-            '_fc-bits.js'
+            '_CampaignSubjectLines.js'
         ]
     ],
     'resources/admin/Modules/Email/Campaigns/_components/EmailPreview.vue' => [
@@ -1078,7 +1391,8 @@
             '_DataTable.js',
             '_FloatingBulkActionShell.js',
             '_emailPermissions.js',
-            '_rest-download.js'
+            '_rest-download.js',
+            '_fc-bits.js'
         ]
     ],
     'resources/admin/Modules/Email/EmailSequences/EditEmail.vue' => [
@@ -1132,6 +1446,7 @@
         'isDynamicEntry' => true,
         'imports' => [
             '_vendor-element-plus.js',
+            '_campaignStats.js',
             '__LinkMetrics.js',
             '__MailerConfig.js',
             '_EmailPreview.js',
@@ -1150,6 +1465,7 @@
             '_PromoCard.js',
             '_FloatingBulkActionShell.js',
             '_rest-download.js',
+            '_fc-bits.js',
             '_BulkOptionList.js',
             '_SettingsIcons.js',
             '__VerifiedEmailInput.js',
@@ -1287,7 +1603,7 @@
         'imports' => [
             '_vendor-element-plus.js',
             '_RecipientTaggerForm.js',
-            '__conditions.js',
+            '_conditionValidation.js',
             '_vendor.js',
             '_fc-bits-ui.js',
             '_fc-bits.js'
@@ -1301,7 +1617,7 @@
         'imports' => [
             '_vendor-element-plus.js',
             '_RecipientTaggerForm.js',
-            '__conditions.js',
+            '_conditionValidation.js',
             '_vendor.js',
             '_BaseCard.js',
             '_fc-bits-ui.js',
@@ -1331,9 +1647,9 @@
             '_PromoCard.js'
         ],
         'dynamicImports' => [
-            'resources/v3app/src/Modules/Labels/Labels.vue',
-            'resources/v3app/src/Modules/Contacts/Filter/ActiveFiltersBar.vue',
-            'resources/v3app/src/Modules/Contacts/Filter/FilterPopover.vue'
+            'resources/admin/Modules/Labels/Labels.vue',
+            'resources/admin/Modules/Contacts/Filter/ActiveFiltersBar.vue',
+            'resources/admin/Modules/Contacts/Filter/FilterPopover.vue'
         ]
     ],
     'resources/admin/Modules/Email/RecurringCampaigns/RecurringCampaignsView.vue' => [
@@ -1459,6 +1775,7 @@
             '_DataTable.js',
             '_GenericPromo.js',
             '_rest-download.js',
+            '_fc-bits.js',
             '_PreviewIframeBuilder.js',
             '_TestEmail.js',
             '_CampaignSubjectLines.js',
@@ -1481,8 +1798,9 @@
             '_InlineDoc.js',
             '_DataTable.js',
             '_PageHeader.js',
-            'resources/v3app/src/Modules/Contacts/Filter/ActiveFiltersBar.vue',
-            'resources/v3app/src/Modules/Contacts/Filter/FilterPopover.vue'
+            'resources/admin/Modules/Contacts/Filter/ActiveFiltersBar.vue',
+            '_fc-bits.js',
+            'resources/admin/Modules/Contacts/Filter/FilterPopover.vue'
         ]
     ],
     'resources/admin/Modules/Funnels/FunnelActivities.vue' => [
@@ -1576,6 +1894,7 @@
             'resources/admin/Modules/Email/Campaigns/_components/EmailPreview.vue',
             '_PreviewIframeBuilder.js',
             '_rest-download.js',
+            '_fc-bits.js',
             '_BulkOptionList.js',
             '_SettingsIcons.js',
             '_PromoCard.js'
@@ -1604,9 +1923,9 @@
             '_rest-download.js'
         ],
         'dynamicImports' => [
-            'resources/v3app/src/Modules/Labels/Labels.vue',
-            'resources/v3app/src/Modules/Contacts/Filter/FilterPopover.vue',
-            'resources/v3app/src/Modules/Contacts/Filter/ActiveFiltersBar.vue'
+            'resources/admin/Modules/Labels/Labels.vue',
+            'resources/admin/Modules/Contacts/Filter/FilterPopover.vue',
+            'resources/admin/Modules/Contacts/Filter/ActiveFiltersBar.vue'
         ]
     ],
     'resources/admin/Modules/Funnels/ImportFunnel.vue' => [
@@ -1652,6 +1971,57 @@
             '_vendor-element-plus.js',
             '_vendor.js',
             '_fc-bits-ui.js'
+        ]
+    ],
+    'resources/admin/Modules/Labels/Labels.vue' => [
+        'file' => 'admin/Modules/Labels/Labels.js',
+        'name' => 'Labels',
+        'src' => 'resources/admin/Modules/Labels/Labels.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_Confirm.js',
+            '_fc-bits-ui.js',
+            '_DataTable.js',
+            '_vendor.js'
+        ]
+    ],
+    'resources/admin/Modules/Lists/List.vue' => [
+        'file' => 'admin/Modules/Lists/List.js',
+        'name' => 'List',
+        'src' => 'resources/admin/Modules/Lists/List.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor.js',
+            '_fc-bits-ui.js',
+            '_vendor-element-plus.js'
+        ]
+    ],
+    'resources/admin/Modules/Lists/Lists.vue' => [
+        'file' => 'admin/Modules/Lists/Lists.js',
+        'name' => 'Lists',
+        'src' => 'resources/admin/Modules/Lists/Lists.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_contacts.js',
+            '_csvCell.js',
+            '_Confirm2.js',
+            '_ActionMenu.js',
+            '__FormBuilder2.js',
+            '_vendor.js',
+            '_fc-bits-ui.js',
+            '_PaginationBar.js',
+            '_DataTable.js',
+            '_FloatingBulkActionShell.js',
+            '_PageHeader.js',
+            '_fc-bits.js',
+            '_Error.js',
+            '__OptionSelector.js',
+            '_smartCodeLevels.js',
+            '_input-popover-dropdown.js',
+            '_CustomIcon.js',
+            '_data_config.js'
         ]
     ],
     'resources/admin/Modules/Migrator/Home.vue' => [
@@ -1754,6 +2124,21 @@
             '__VerifiedEmailInput.js'
         ]
     ],
+    'resources/admin/Modules/Profile/Parts/ProfileOverview.vue' => [
+        'file' => 'admin/Modules/Profile/Parts/ProfileOverview.js',
+        'name' => 'ProfileOverview',
+        'src' => 'resources/admin/Modules/Profile/Parts/ProfileOverview.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            'resources/admin/Modules/Profile/Parts/_CustomFields.vue',
+            '_vendor.js',
+            '_fc-bits-ui.js',
+            '__IntlTelInput.js',
+            '_contacts.js',
+            '_fc-bits.js'
+        ]
+    ],
     'resources/admin/Modules/Profile/Parts/ProfilePurchaseHistory.vue' => [
         'file' => 'admin/Modules/Profile/Parts/ProfilePurchaseHistory.js',
         'name' => 'ProfilePurchaseHistory',
@@ -1799,6 +2184,21 @@
             '__OptionSelector.js',
             '__AjaxSelector.js',
             '__VerifiedEmailInput.js'
+        ]
+    ],
+    'resources/admin/Modules/Profile/Parts/_CustomFields.vue' => [
+        'file' => 'admin/Modules/Profile/Parts/_CustomFields.js',
+        'name' => '_CustomFields',
+        'src' => 'resources/admin/Modules/Profile/Parts/_CustomFields.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_fc-bits.js',
+            '_vendor-element-plus.js',
+            '_vendor.js',
+            '_fc-bits-ui.js'
+        ],
+        'dynamicImports' => [
+            'resources/admin/Modules/Settings/parts/CustomContactFields.vue'
         ]
     ],
     'resources/admin/Modules/Profile/Profile.vue' => [
@@ -1871,6 +2271,435 @@
             '_BaseCard.js'
         ]
     ],
+    'resources/admin/Modules/Settings/DeveloperWebhooks/_IncomingWebhooks.vue' => [
+        'file' => 'admin/Modules/Settings/DeveloperWebhooks/_IncomingWebhooks.js',
+        'name' => '_IncomingWebhooks',
+        'src' => 'resources/admin/Modules/Settings/DeveloperWebhooks/_IncomingWebhooks.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_ItemCopier2.js',
+            '_vendor.js',
+            '_fc-bits-ui.js',
+            '_DataTable.js',
+            '_SettingsHeader.js',
+            '_SettingsRow.js',
+            '_PromoCard.js'
+        ],
+        'assets' => [
+            'images/incoming_webhook.png'
+        ]
+    ],
+    'resources/admin/Modules/Settings/Settings.vue' => [
+        'file' => 'admin/Modules/Settings/Settings.js',
+        'name' => 'Settings',
+        'src' => 'resources/admin/Modules/Settings/Settings.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_SettingsIcons.js',
+            '_fc-bits-ui.js',
+            '_fc-bits.js',
+            '_Animation.js',
+            '_vendor.js'
+        ]
+    ],
+    'resources/admin/Modules/Settings/SmartLinks/Links.vue' => [
+        'file' => 'admin/Modules/Settings/SmartLinks/Links.js',
+        'name' => 'Links',
+        'src' => 'resources/admin/Modules/Settings/SmartLinks/Links.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '__FormBuilder2.js',
+            '_vendor.js',
+            '_fc-bits-ui.js',
+            '_PaginationBar.js',
+            '_DataTable.js',
+            '_ItemCopier2.js',
+            '_fc-bits.js',
+            '_SettingsHeader.js',
+            '__OptionSelector.js',
+            '_smartCodeLevels.js',
+            '_input-popover-dropdown.js',
+            '_CustomIcon.js',
+            '_data_config.js'
+        ],
+        'assets' => [
+            'images/smart_links.png'
+        ]
+    ],
+    'resources/admin/Modules/Settings/SystemAdminTools/_CronJobMonitor.vue' => [
+        'file' => 'admin/Modules/Settings/SystemAdminTools/_CronJobMonitor.js',
+        'name' => '_CronJobMonitor',
+        'src' => 'resources/admin/Modules/Settings/SystemAdminTools/_CronJobMonitor.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_SettingsHeader.js',
+            '_vendor.js',
+            '_fc-bits-ui.js'
+        ]
+    ],
+    'resources/admin/Modules/Settings/SystemAdminTools/_DataCleanupPage.vue' => [
+        'file' => 'admin/Modules/Settings/SystemAdminTools/_DataCleanupPage.js',
+        'name' => '_DataCleanupPage',
+        'src' => 'resources/admin/Modules/Settings/SystemAdminTools/_DataCleanupPage.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_fc-bits-ui.js',
+            '_vendor.js',
+            '_SettingsHeader.js'
+        ]
+    ],
+    'resources/admin/Modules/Settings/SystemAdminTools/_DatabaseHealth.vue' => [
+        'file' => 'admin/Modules/Settings/SystemAdminTools/_DatabaseHealth.js',
+        'name' => '_DatabaseHealth',
+        'src' => 'resources/admin/Modules/Settings/SystemAdminTools/_DatabaseHealth.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_SettingsHeader.js',
+            '_fc-bits.js',
+            '_BaseCard.js',
+            '_fc-bits-ui.js',
+            '_vendor.js'
+        ]
+    ],
+    'resources/admin/Modules/Settings/SystemAdminTools/_DatabaseReset.vue' => [
+        'file' => 'admin/Modules/Settings/SystemAdminTools/_DatabaseReset.js',
+        'name' => '_DatabaseReset',
+        'src' => 'resources/admin/Modules/Settings/SystemAdminTools/_DatabaseReset.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_SettingsHeader.js',
+            '_fc-bits-ui.js',
+            '_vendor.js'
+        ]
+    ],
+    'resources/admin/Modules/Settings/_AbandonedCartSettings.vue' => [
+        'file' => 'admin/Modules/Settings/_AbandonedCartSettings.js',
+        'name' => '_AbandonedCartSettings',
+        'src' => 'resources/admin/Modules/Settings/_AbandonedCartSettings.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '__InlineCheckbox.js',
+            '__OptionSelector.js',
+            '_SettingsHeader.js',
+            '_SaveButton.js',
+            '__FormBuilder.js',
+            '_fc-bits-ui.js',
+            '_ItemCopier2.js',
+            '_SettingsRow.js',
+            '_vendor.js',
+            '_PhotoWidget.js',
+            '_input-popover-dropdown2.js',
+            '_smartCodeLevels.js',
+            '_data_config.js',
+            '_fc-bits.js',
+            '__AjaxSelector.js',
+            '__VerifiedEmailInput.js'
+        ]
+    ],
+    'resources/admin/Modules/Settings/_AdvancedFeatures.vue' => [
+        'file' => 'admin/Modules/Settings/_AdvancedFeatures.js',
+        'name' => '_AdvancedFeatures',
+        'src' => 'resources/admin/Modules/Settings/_AdvancedFeatures.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_GenericPromo2.js',
+            '_SettingsHeader.js',
+            '_SaveButton.js',
+            '_vendor.js',
+            '_fc-bits-ui.js',
+            '_PromoCard.js'
+        ]
+    ],
+    'resources/admin/Modules/Settings/_AiSettings.vue' => [
+        'file' => 'admin/Modules/Settings/_AiSettings.js',
+        'name' => '_AiSettings',
+        'src' => 'resources/admin/Modules/Settings/_AiSettings.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_SettingsHeader.js',
+            '_SaveButton.js',
+            '_SettingsRow.js',
+            '_vendor.js',
+            '_fc-bits-ui.js'
+        ]
+    ],
+    'resources/admin/Modules/Settings/_AuditLog.vue' => [
+        'file' => 'admin/Modules/Settings/_AuditLog.js',
+        'name' => '_AuditLog',
+        'src' => 'resources/admin/Modules/Settings/_AuditLog.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_DataTable.js',
+            '_SettingsHeader.js',
+            '_fc-bits-ui.js',
+            '_CalendarIcon.js',
+            '_data_config.js',
+            '_vendor.js',
+            '_fc-bits.js'
+        ]
+    ],
+    'resources/admin/Modules/Settings/_BusinessSetup.vue' => [
+        'file' => 'admin/Modules/Settings/_BusinessSetup.js',
+        'name' => '_BusinessSetup',
+        'src' => 'resources/admin/Modules/Settings/_BusinessSetup.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_SettingsHeader.js',
+            '_SaveButton.js',
+            '_fc-bits-ui.js',
+            '_SettingsRow.js',
+            '_vendor.js'
+        ]
+    ],
+    'resources/admin/Modules/Settings/_ComplianceSettings.vue' => [
+        'file' => 'admin/Modules/Settings/_ComplianceSettings.js',
+        'name' => '_ComplianceSettings',
+        'src' => 'resources/admin/Modules/Settings/_ComplianceSettings.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_SettingsHeader.js',
+            '_SaveButton.js',
+            '_SettingsRow.js',
+            '_vendor.js',
+            '_fc-bits-ui.js'
+        ]
+    ],
+    'resources/admin/Modules/Settings/_DoubleOptinSettings.vue' => [
+        'file' => 'admin/Modules/Settings/_DoubleOptinSettings.js',
+        'name' => '_DoubleOptinSettings',
+        'src' => 'resources/admin/Modules/Settings/_DoubleOptinSettings.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '__FormBuilder2.js',
+            '_SettingsHeader.js',
+            '_SaveButton.js',
+            '_PreviewIframeBuilder.js',
+            '_EmailPreview.js',
+            '_fc-bits-ui.js',
+            '_BaseCard.js',
+            '_vendor.js',
+            '__OptionSelector.js',
+            '_smartCodeLevels.js',
+            '_input-popover-dropdown.js',
+            '_CustomIcon.js',
+            '_data_config.js',
+            '_fc-bits.js',
+            '_TestEmail.js',
+            '_CampaignSubjectLines.js'
+        ]
+    ],
+    'resources/admin/Modules/Settings/_EmailSettings.vue' => [
+        'file' => 'admin/Modules/Settings/_EmailSettings.js',
+        'name' => '_EmailSettings',
+        'src' => 'resources/admin/Modules/Settings/_EmailSettings.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '__FormBuilder2.js',
+            '__OptionSelector.js',
+            '_ItemCopier2.js',
+            '_vendor.js',
+            '_fc-bits-ui.js',
+            '_fc-bits.js',
+            '_SettingsHeader.js',
+            '_SaveButton.js',
+            '_SettingsRow.js',
+            '_smartCodeLevels.js',
+            '_input-popover-dropdown.js',
+            '_CustomIcon.js',
+            '_data_config.js'
+        ]
+    ],
+    'resources/admin/Modules/Settings/_GeneralSettings.vue' => [
+        'file' => 'admin/Modules/Settings/_GeneralSettings.js',
+        'name' => '_GeneralSettings',
+        'src' => 'resources/admin/Modules/Settings/_GeneralSettings.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '__InlineCheckbox.js',
+            '__OptionSelector.js',
+            '_vendor.js',
+            '_fc-bits-ui.js',
+            '_SettingsHeader.js',
+            '_SaveButton.js',
+            '_PromoCard.js',
+            '_SettingsRow.js'
+        ],
+        'assets' => [
+            'images/woo_checkout_subscription.png'
+        ]
+    ],
+    'resources/admin/Modules/Settings/_IntegrationSettings.vue' => [
+        'file' => 'admin/Modules/Settings/_IntegrationSettings.js',
+        'name' => '_IntegrationSettings',
+        'src' => 'resources/admin/Modules/Settings/_IntegrationSettings.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '__OptionSelector.js',
+            '_SettingsHeader.js',
+            '_SaveButton.js',
+            '_fc-bits-ui.js',
+            '_ProBadge.js',
+            '_vendor.js'
+        ]
+    ],
+    'resources/admin/Modules/Settings/_LicenseManagement.vue' => [
+        'file' => 'admin/Modules/Settings/_LicenseManagement.js',
+        'name' => '_LicenseManagement',
+        'src' => 'resources/admin/Modules/Settings/_LicenseManagement.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_SettingsHeader.js',
+            '_vendor.js',
+            '_fc-bits-ui.js'
+        ]
+    ],
+    'resources/admin/Modules/Settings/_Managers.vue' => [
+        'file' => 'admin/Modules/Settings/_Managers.js',
+        'name' => '_Managers',
+        'src' => 'resources/admin/Modules/Settings/_Managers.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_PaginationBar.js',
+            '_DataTable.js',
+            '_fc-bits-ui.js',
+            '_SettingsHeader.js',
+            '_SettingsRow.js',
+            '_PromoCard.js',
+            '_vendor.js'
+        ],
+        'assets' => [
+            'images/crm_managers.png'
+        ]
+    ],
+    'resources/admin/Modules/Settings/_McpSettings.vue' => [
+        'file' => 'admin/Modules/Settings/_McpSettings.js',
+        'name' => '_McpSettings',
+        'src' => 'resources/admin/Modules/Settings/_McpSettings.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_SettingsHeader.js',
+            '_SettingsRow.js',
+            '_ItemCopier.js',
+            '_BaseCard.js',
+            '_vendor.js',
+            '_fc-bits-ui.js'
+        ]
+    ],
+    'resources/admin/Modules/Settings/_MessagingSettings.vue' => [
+        'file' => 'admin/Modules/Settings/_MessagingSettings.js',
+        'name' => '_MessagingSettings',
+        'src' => 'resources/admin/Modules/Settings/_MessagingSettings.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_SettingsHeader.js',
+            '_SaveButton.js',
+            '_ItemCopier2.js',
+            '_PromoCard.js',
+            '_SettingsRow.js',
+            '_BaseCard.js',
+            '_vendor.js',
+            '_fc-bits-ui.js'
+        ],
+        'assets' => [
+            'images/sms_settings.png'
+        ]
+    ],
+    'resources/admin/Modules/Settings/_SmtpEmailSetup.vue' => [
+        'file' => 'admin/Modules/Settings/_SmtpEmailSetup.js',
+        'name' => '_SmtpEmailSetup',
+        'src' => 'resources/admin/Modules/Settings/_SmtpEmailSetup.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_ItemCopier2.js',
+            '_SettingsHeader.js',
+            '_vendor.js',
+            '_fc-bits-ui.js'
+        ],
+        'assets' => [
+            'images/smtpemail.png'
+        ]
+    ],
+    'resources/admin/Modules/Settings/_SystemLogs.vue' => [
+        'file' => 'admin/Modules/Settings/_SystemLogs.js',
+        'name' => '_SystemLogs',
+        'src' => 'resources/admin/Modules/Settings/_SystemLogs.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_PaginationBar.js',
+            '_DataTable.js',
+            '_SettingsHeader.js',
+            '_fc-bits-ui.js',
+            '_vendor.js'
+        ]
+    ],
+    'resources/admin/Modules/Settings/parts/CustomContactFields.vue' => [
+        'file' => 'admin/Modules/Settings/parts/CustomContactFields.js',
+        'name' => 'CustomContactFields',
+        'src' => 'resources/admin/Modules/Settings/parts/CustomContactFields.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_fc-bits-ui.js',
+            '_vendor.js',
+            '_SettingsHeader.js',
+            '_DataTable.js'
+        ]
+    ],
+    'resources/admin/Modules/Tags/Tag.vue' => [
+        'file' => 'admin/Modules/Tags/Tag.js',
+        'name' => 'Tag',
+        'src' => 'resources/admin/Modules/Tags/Tag.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor.js',
+            '_fc-bits-ui.js',
+            '_vendor-element-plus.js'
+        ]
+    ],
+    'resources/admin/Modules/Tags/Tags.vue' => [
+        'file' => 'admin/Modules/Tags/Tags.js',
+        'name' => 'Tags',
+        'src' => 'resources/admin/Modules/Tags/Tags.vue',
+        'isDynamicEntry' => true,
+        'imports' => [
+            '_vendor-element-plus.js',
+            '_contacts.js',
+            '_csvCell.js',
+            '_Confirm2.js',
+            '_ActionMenu.js',
+            '_PaginationBar.js',
+            '_DataTable.js',
+            '_FloatingBulkActionShell.js',
+            '_vendor.js',
+            '_fc-bits-ui.js',
+            '_PageHeader.js',
+            '_fc-bits.js',
+            '_Error.js'
+        ]
+    ],
     'resources/admin/adminbar-search.js' => [
         'file' => 'admin/adminbar-search.js',
         'name' => 'adminbar-search',
@@ -1891,7 +2720,7 @@
         'dynamicImports' => [
             'resources/admin/Modules/Dashboard/NoPermission.vue',
             'resources/admin/Modules/Dashboard/Dashboard.vue',
-            'resources/v3app/src/Modules/Contacts/Contacts.vue',
+            'resources/admin/Modules/Contacts/Contacts.vue',
             'resources/admin/Modules/Email/EmailView.vue',
             'resources/admin/Modules/Email/Campaigns/Campaigns.vue',
             'resources/admin/Modules/Email/Campaigns/ViewCampaign.vue',
@@ -1914,40 +2743,41 @@
             'resources/admin/Modules/Email/RecurringCampaigns/Campaign/Settings.vue',
             'resources/admin/Modules/Email/RecurringCampaigns/Campaign/EmailReport.vue',
             'resources/admin/Modules/Email/AllEmails.vue',
-            'resources/v3app/src/Modules/Contacts/ContactGroups.vue',
-            'resources/v3app/src/Modules/Lists/Lists.vue',
-            'resources/v3app/src/Modules/Tags/Tags.vue',
-            'resources/v3app/src/Modules/DynamicSegments/AllSegments.vue',
-            'resources/v3app/src/Modules/DynamicSegments/CreateCustomSegment.vue',
-            'resources/v3app/src/Modules/DynamicSegments/SegmentViewer.vue',
-            'resources/v3app/src/Modules/Companies/CompaniesRoute.vue',
-            'resources/v3app/src/Modules/Companies/AllCompanies.vue',
-            'resources/v3app/src/Modules/Lists/List.vue',
-            'resources/v3app/src/Modules/Tags/Tag.vue',
+            'resources/admin/Modules/Contacts/ContactGroups.vue',
+            'resources/admin/Modules/Lists/Lists.vue',
+            'resources/admin/Modules/Tags/Tags.vue',
+            'resources/admin/Modules/DynamicSegments/AllSegments.vue',
+            'resources/admin/Modules/DynamicSegments/CreateCustomSegment.vue',
+            'resources/admin/Modules/DynamicSegments/SegmentViewer.vue',
+            'resources/admin/Modules/Companies/CompaniesRoute.vue',
+            'resources/admin/Modules/Companies/AllCompanies.vue',
+            'resources/admin/Modules/Lists/List.vue',
+            'resources/admin/Modules/Tags/Tag.vue',
             'resources/admin/Modules/Forms/Forms.vue',
-            'resources/v3app/src/Modules/Settings/Settings.vue',
-            'resources/v3app/src/Modules/Settings/_EmailSettings.vue',
-            'resources/v3app/src/Modules/Settings/_BusinessSetup.vue',
-            'resources/v3app/src/Modules/Settings/_GeneralSettings.vue',
-            'resources/v3app/src/Modules/Settings/parts/CustomContactFields.vue',
-            'resources/v3app/src/Modules/Settings/SmartLinks/Links.vue',
-            'resources/v3app/src/Modules/Settings/_MessagingSettings.vue',
-            'resources/v3app/src/Modules/Settings/_DoubleOptinSettings.vue',
-            'resources/v3app/src/Modules/Settings/DeveloperWebhooks/_IncomingWebhooks.vue',
-            'resources/v3app/src/Modules/Settings/SystemAdminTools/_CronJobMonitor.vue',
-            'resources/v3app/src/Modules/Settings/SystemAdminTools/_DataCleanupPage.vue',
-            'resources/v3app/src/Modules/Settings/SystemAdminTools/_DatabaseHealth.vue',
-            'resources/v3app/src/Modules/Settings/SystemAdminTools/_DatabaseReset.vue',
-            'resources/v3app/src/Modules/Settings/_Managers.vue',
-            'resources/v3app/src/Modules/Settings/_ComplianceSettings.vue',
-            'resources/v3app/src/Modules/Settings/_SmtpEmailSetup.vue',
-            'resources/v3app/src/Modules/Settings/_LicenseManagement.vue',
-            'resources/v3app/src/Modules/Settings/_IntegrationSettings.vue',
-            'resources/v3app/src/Modules/Settings/_AdvancedFeatures.vue',
-            'resources/v3app/src/Modules/Settings/_SystemLogs.vue',
-            'resources/v3app/src/Modules/Settings/_AbandonedCartSettings.vue',
-            'resources/v3app/src/Modules/Settings/_AiSettings.vue',
-            'resources/v3app/src/Modules/Settings/_McpSettings.vue',
+            'resources/admin/Modules/Settings/Settings.vue',
+            'resources/admin/Modules/Settings/_EmailSettings.vue',
+            'resources/admin/Modules/Settings/_BusinessSetup.vue',
+            'resources/admin/Modules/Settings/_GeneralSettings.vue',
+            'resources/admin/Modules/Settings/parts/CustomContactFields.vue',
+            'resources/admin/Modules/Settings/SmartLinks/Links.vue',
+            'resources/admin/Modules/Settings/_MessagingSettings.vue',
+            'resources/admin/Modules/Settings/_DoubleOptinSettings.vue',
+            'resources/admin/Modules/Settings/DeveloperWebhooks/_IncomingWebhooks.vue',
+            'resources/admin/Modules/Settings/SystemAdminTools/_CronJobMonitor.vue',
+            'resources/admin/Modules/Settings/SystemAdminTools/_DataCleanupPage.vue',
+            'resources/admin/Modules/Settings/SystemAdminTools/_DatabaseHealth.vue',
+            'resources/admin/Modules/Settings/SystemAdminTools/_DatabaseReset.vue',
+            'resources/admin/Modules/Settings/_Managers.vue',
+            'resources/admin/Modules/Settings/_ComplianceSettings.vue',
+            'resources/admin/Modules/Settings/_SmtpEmailSetup.vue',
+            'resources/admin/Modules/Settings/_LicenseManagement.vue',
+            'resources/admin/Modules/Settings/_IntegrationSettings.vue',
+            'resources/admin/Modules/Settings/_AdvancedFeatures.vue',
+            'resources/admin/Modules/Settings/_AuditLog.vue',
+            'resources/admin/Modules/Settings/_SystemLogs.vue',
+            'resources/admin/Modules/Settings/_AbandonedCartSettings.vue',
+            'resources/admin/Modules/Settings/_AiSettings.vue',
+            'resources/admin/Modules/Settings/_McpSettings.vue',
             'resources/admin/Modules/Funnels/FunnelRoute.vue',
             'resources/admin/Modules/Funnels/Funnels.vue',
             'resources/admin/Modules/Funnels/FunnelEditor/Edit.vue',
@@ -1959,21 +2789,21 @@
             'resources/admin/Modules/Reports/ReportsHome.vue',
             'resources/admin/Modules/Migrator/Home.vue',
             'resources/admin/Modules/Profile/Profile.vue',
-            'resources/v3app/src/Modules/Profile/Parts/ProfileOverview.vue',
+            'resources/admin/Modules/Profile/Parts/ProfileOverview.vue',
             'resources/admin/Modules/Profile/Parts/ProfileEmails.vue',
             'resources/admin/Modules/Profile/Parts/ProfileFormSubmissions.vue',
             'resources/admin/Modules/Profile/Parts/ProfileNotes.vue',
             'resources/admin/Modules/Profile/Parts/ProfilePurchaseHistory.vue',
             'resources/admin/Modules/Profile/Parts/ProfileSupportTickets.vue',
             'resources/admin/Modules/Profile/Parts/SubscriberExternalView.vue',
-            'resources/v3app/src/Modules/Companies/ViewCompany.vue',
-            'resources/v3app/src/Modules/Companies/CompanyContacts.vue',
-            'resources/v3app/src/Modules/Companies/CompanyActivities.vue',
-            'resources/v3app/src/Modules/Companies/CompanyExternalView.vue',
-            'resources/v3app/src/Modules/Contacts/Contacts.vue',
+            'resources/admin/Modules/Companies/ViewCompany.vue',
+            'resources/admin/Modules/Companies/CompanyContacts.vue',
+            'resources/admin/Modules/Companies/CompanyActivities.vue',
+            'resources/admin/Modules/Companies/CompanyExternalView.vue',
+            'resources/admin/Modules/Contacts/Contacts.vue',
             'resources/admin/Modules/Email/Campaigns/Campaigns.vue',
             'resources/admin/Modules/Funnels/Funnels.vue',
-            'resources/v3app/src/Modules/Contacts/ContactGroups.vue'
+            'resources/admin/Modules/Contacts/ContactGroups.vue'
         ]
     ],
     'resources/admin/boot.js' => [
@@ -2053,9 +2883,9 @@
             '_RecipientTaggerForm.js',
             '_ProfileListTags.js',
             '_Adder.js',
-            'resources/v3app/src/Modules/Labels/Labels.vue',
-            'resources/v3app/src/Modules/Contacts/Filter/FilterPopover.vue',
-            'resources/v3app/src/Modules/Contacts/Filter/ActiveFiltersBar.vue',
+            'resources/admin/Modules/Labels/Labels.vue',
+            'resources/admin/Modules/Contacts/Filter/FilterPopover.vue',
+            'resources/admin/Modules/Contacts/Filter/ActiveFiltersBar.vue',
             '_vendor.js',
             '_vendor-element-plus.js',
             '_smartCodeLevels.js',
@@ -2091,17 +2921,41 @@
             '_smartCodeLevels.js'
         ]
     ],
+    'resources/images/crm_managers.png' => [
+        'file' => 'images/crm_managers.png',
+        'src' => 'resources/images/crm_managers.png'
+    ],
     'resources/images/fluentcrm-logo.png' => [
         'file' => 'images/fluentcrm-logo.png',
         'src' => 'resources/images/fluentcrm-logo.png'
+    ],
+    'resources/images/incoming_webhook.png' => [
+        'file' => 'images/incoming_webhook.png',
+        'src' => 'resources/images/incoming_webhook.png'
     ],
     'resources/images/promo/advanced_report_demo.png' => [
         'file' => 'images/promo/advanced_report_demo.png',
         'src' => 'resources/images/promo/advanced_report_demo.png'
     ],
+    'resources/images/smart_links.png' => [
+        'file' => 'images/smart_links.png',
+        'src' => 'resources/images/smart_links.png'
+    ],
+    'resources/images/sms_settings.png' => [
+        'file' => 'images/sms_settings.png',
+        'src' => 'resources/images/sms_settings.png'
+    ],
+    'resources/images/smtpemail.png' => [
+        'file' => 'images/smtpemail.png',
+        'src' => 'resources/images/smtpemail.png'
+    ],
     'resources/images/tile.png' => [
         'file' => 'images/tile.png',
         'src' => 'resources/images/tile.png'
+    ],
+    'resources/images/woo_checkout_subscription.png' => [
+        'file' => 'images/woo_checkout_subscription.png',
+        'src' => 'resources/images/woo_checkout_subscription.png'
     ],
     'resources/public/conditional-content-block.js' => [
         'file' => 'public/conditional-content-block.js',
@@ -2195,830 +3049,5 @@
         'names' => [
             'app3.css'
         ]
-    ],
-    'resources/v3app/src/Modules/Companies/AllCompanies.vue' => [
-        'file' => 'v3app/src/Modules/Companies/AllCompanies.js',
-        'name' => 'AllCompanies',
-        'src' => 'resources/v3app/src/Modules/Companies/AllCompanies.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_CompanyInfoSide.js',
-            '_CsvImportStep.js',
-            '_GenericPromo2.js',
-            '_vendor.js',
-            '_fc-bits-ui.js',
-            '_rest-download.js',
-            '_Filterer2.js',
-            '_data_config.js',
-            '_Searcher.js',
-            '_PaginationBar.js',
-            '_DataTable.js',
-            '_FloatingBulkActionShell.js',
-            '_Confirm2.js',
-            '_PageHeader.js',
-            '_CompanyEditForm.js',
-            '_fc-bits.js',
-            '_BaseCard.js',
-            '_Error.js',
-            '_PromoCard.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Companies/CompaniesRoute.vue' => [
-        'file' => 'v3app/src/Modules/Companies/CompaniesRoute.js',
-        'name' => 'CompaniesRoute',
-        'src' => 'resources/v3app/src/Modules/Companies/CompaniesRoute.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor.js',
-            '_fc-bits-ui.js',
-            '_vendor-element-plus.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Companies/CompanyActivities.vue' => [
-        'file' => 'v3app/src/Modules/Companies/CompanyActivities.js',
-        'name' => 'CompanyActivities',
-        'src' => 'resources/v3app/src/Modules/Companies/CompanyActivities.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_Confirm2.js',
-            '__FormBuilder2.js',
-            '_FloatingBulkActionShell.js',
-            '_clipboard.js',
-            '_vendor.js',
-            '_fc-bits-ui.js',
-            '_rest-download.js',
-            '__OptionSelector.js',
-            '_smartCodeLevels.js',
-            '_input-popover-dropdown.js',
-            '_CustomIcon.js',
-            '_data_config.js',
-            '_fc-bits.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Companies/CompanyContacts.vue' => [
-        'file' => 'v3app/src/Modules/Companies/CompanyContacts.js',
-        'name' => 'CompanyContacts',
-        'src' => 'resources/v3app/src/Modules/Companies/CompanyContacts.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '__ContactsTable.js',
-            '_vendor.js',
-            '_fc-bits-ui.js',
-            '_FormHandler.js',
-            '_Filterer2.js',
-            '_data_config.js',
-            '_fc-bits.js',
-            '_Searcher.js',
-            '_PaginationBar.js',
-            '_DataTable.js',
-            '_IconButton.js',
-            '_BulkOptionList.js',
-            'resources/v3app/src/Modules/Contacts/Filter/FilterPopover.vue',
-            'resources/v3app/src/Modules/Contacts/Filter/ActiveFiltersBar.vue',
-            '_Badge.js',
-            '_contacts.js',
-            '_relations.js',
-            '_clipboard.js',
-            '_CompanyInfoSideContact.js',
-            '_CompanyEditForm.js',
-            '__OptionSelector.js',
-            '__IntlTelInput.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Companies/CompanyExternalView.vue' => [
-        'file' => 'v3app/src/Modules/Companies/CompanyExternalView.js',
-        'name' => 'CompanyExternalView',
-        'src' => 'resources/v3app/src/Modules/Companies/CompanyExternalView.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_vendor.js',
-            '_fc-bits-ui.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Companies/ViewCompany.vue' => [
-        'file' => 'v3app/src/Modules/Companies/ViewCompany.js',
-        'name' => 'ViewCompany',
-        'src' => 'resources/v3app/src/Modules/Companies/ViewCompany.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_CompanyInfoSide.js',
-            '_PageHeader.js',
-            '_Confirm2.js',
-            '_vendor.js',
-            '_fc-bits-ui.js',
-            '_data_config.js',
-            '_fc-bits.js',
-            '_CompanyEditForm.js',
-            '_BaseCard.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Contacts/ContactGroups.vue' => [
-        'file' => 'v3app/src/Modules/Contacts/ContactGroups.js',
-        'name' => 'ContactGroups',
-        'src' => 'resources/v3app/src/Modules/Contacts/ContactGroups.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_ContactHeaderPopNav.js',
-            '_vendor.js',
-            '_fc-bits-ui.js',
-            '_vendor-element-plus.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Contacts/Contacts.vue' => [
-        'file' => 'v3app/src/Modules/Contacts/Contacts.js',
-        'name' => 'Contacts',
-        'src' => 'resources/v3app/src/Modules/Contacts/Contacts.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_Adder.js',
-            '_ProBadge.js',
-            '_vendor.js',
-            '_fc-bits-ui.js',
-            '_CsvImportStep.js',
-            '__FormBuilder2.js',
-            '__OptionSelector.js',
-            '_FormHandler.js',
-            '__ImportRunner.js',
-            '_Exporter.js',
-            '_contacts.js',
-            '__ContactsTable.js',
-            'resources/v3app/src/Modules/Contacts/RichFilters/Filters.vue',
-            '_PromoCard.js',
-            '_ContactHeaderPopNav.js',
-            '_PageHeader.js',
-            '_fc-bits.js',
-            '_Error.js',
-            '_smartCodeLevels.js',
-            '_input-popover-dropdown.js',
-            '_CustomIcon.js',
-            '_data_config.js',
-            '_CompanyInfoSideContact.js',
-            '_CompanyEditForm.js',
-            '__IntlTelInput.js',
-            '__FormBuilder.js',
-            '_PhotoWidget.js',
-            '_input-popover-dropdown2.js',
-            '__AjaxSelector.js',
-            '__VerifiedEmailInput.js',
-            '_csvCell.js',
-            '_GenericPromo.js',
-            '_Filterer2.js',
-            '_Searcher.js',
-            '_PaginationBar.js',
-            '_DataTable.js',
-            '_IconButton.js',
-            '_BulkOptionList.js',
-            'resources/v3app/src/Modules/Contacts/Filter/FilterPopover.vue',
-            'resources/v3app/src/Modules/Contacts/Filter/ActiveFiltersBar.vue',
-            '_Badge.js',
-            '_relations.js',
-            '_clipboard.js',
-            '__TaxonomyTermsSelector.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Contacts/Filter/ActiveFiltersBar.vue' => [
-        'file' => 'v3app/src/Modules/Contacts/Filter/ActiveFiltersBar.js',
-        'name' => 'ActiveFiltersBar',
-        'src' => 'resources/v3app/src/Modules/Contacts/Filter/ActiveFiltersBar.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            'resources/v3app/src/Modules/Contacts/Filter/FilterPopover.vue',
-            '_fc-bits-ui.js',
-            '_vendor.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Contacts/Filter/FilterPopover.vue' => [
-        'file' => 'v3app/src/Modules/Contacts/Filter/FilterPopover.js',
-        'name' => 'FilterPopover',
-        'src' => 'resources/v3app/src/Modules/Contacts/Filter/FilterPopover.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_fc-bits-ui.js',
-            '_vendor.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Contacts/RichFilters/Filters.vue' => [
-        'file' => 'v3app/src/Modules/Contacts/RichFilters/Filters.js',
-        'name' => 'Filters',
-        'src' => 'resources/v3app/src/Modules/Contacts/RichFilters/Filters.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_vendor.js',
-            '__AjaxSelector.js',
-            '__TaxonomyTermsSelector.js',
-            '__OptionSelector.js',
-            '_fc-bits-ui.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Contacts/RichFilters/_RichFilterContainer.vue' => [
-        'file' => 'v3app/src/Modules/Contacts/RichFilters/_RichFilterContainer.js',
-        'name' => '_RichFilterContainer',
-        'src' => 'resources/v3app/src/Modules/Contacts/RichFilters/_RichFilterContainer.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            'resources/v3app/src/Modules/Contacts/RichFilters/Filters.vue',
-            '_vendor.js',
-            '_fc-bits-ui.js',
-            '__AjaxSelector.js',
-            '__TaxonomyTermsSelector.js',
-            '__OptionSelector.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/DynamicSegments/AllSegments.vue' => [
-        'file' => 'v3app/src/Modules/DynamicSegments/AllSegments.js',
-        'name' => 'AllSegments',
-        'src' => 'resources/v3app/src/Modules/DynamicSegments/AllSegments.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_Confirm.js',
-            '_fc-bits-ui.js',
-            '_PageHeader.js',
-            '_DataTable.js',
-            '_vendor.js',
-            '_GenericPromo2.js',
-            '_rest-download.js',
-            '_PromoCard.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/DynamicSegments/CreateCustomSegment.vue' => [
-        'file' => 'v3app/src/Modules/DynamicSegments/CreateCustomSegment.js',
-        'name' => 'CreateCustomSegment',
-        'src' => 'resources/v3app/src/Modules/DynamicSegments/CreateCustomSegment.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '__CustomSegementSettings.js',
-            '_PageHeader.js',
-            '_vendor.js',
-            '_fc-bits-ui.js',
-            'resources/v3app/src/Modules/Contacts/RichFilters/Filters.vue',
-            '__AjaxSelector.js',
-            '__TaxonomyTermsSelector.js',
-            '__OptionSelector.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/DynamicSegments/SegmentViewer.vue' => [
-        'file' => 'v3app/src/Modules/DynamicSegments/SegmentViewer.js',
-        'name' => 'SegmentViewer',
-        'src' => 'resources/v3app/src/Modules/DynamicSegments/SegmentViewer.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '__CustomSegementSettings.js',
-            '__ContactsTable.js',
-            '_Exporter.js',
-            '_fc-bits-ui.js',
-            '_PageHeader.js',
-            '_vendor.js',
-            'resources/v3app/src/Modules/Contacts/RichFilters/Filters.vue',
-            '__AjaxSelector.js',
-            '__TaxonomyTermsSelector.js',
-            '__OptionSelector.js',
-            '_Filterer2.js',
-            '_data_config.js',
-            '_fc-bits.js',
-            '_Searcher.js',
-            '_PaginationBar.js',
-            '_DataTable.js',
-            '_IconButton.js',
-            '_BulkOptionList.js',
-            'resources/v3app/src/Modules/Contacts/Filter/FilterPopover.vue',
-            'resources/v3app/src/Modules/Contacts/Filter/ActiveFiltersBar.vue',
-            '_Badge.js',
-            '_contacts.js',
-            '_relations.js',
-            '_clipboard.js',
-            '_csvCell.js',
-            '_GenericPromo.js',
-            '_PromoCard.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Labels/Labels.vue' => [
-        'file' => 'v3app/src/Modules/Labels/Labels.js',
-        'name' => 'Labels',
-        'src' => 'resources/v3app/src/Modules/Labels/Labels.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_Confirm.js',
-            '_fc-bits-ui.js',
-            '_DataTable.js',
-            '_vendor.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Lists/List.vue' => [
-        'file' => 'v3app/src/Modules/Lists/List.js',
-        'name' => 'List',
-        'src' => 'resources/v3app/src/Modules/Lists/List.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor.js',
-            '_fc-bits-ui.js',
-            '_vendor-element-plus.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Lists/Lists.vue' => [
-        'file' => 'v3app/src/Modules/Lists/Lists.js',
-        'name' => 'Lists',
-        'src' => 'resources/v3app/src/Modules/Lists/Lists.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_contacts.js',
-            '_csvCell.js',
-            '_Confirm2.js',
-            '_ActionMenu.js',
-            '__FormBuilder2.js',
-            '_vendor.js',
-            '_fc-bits-ui.js',
-            '_PaginationBar.js',
-            '_DataTable.js',
-            '_FloatingBulkActionShell.js',
-            '_PageHeader.js',
-            '_fc-bits.js',
-            '_Error.js',
-            '__OptionSelector.js',
-            '_smartCodeLevels.js',
-            '_input-popover-dropdown.js',
-            '_CustomIcon.js',
-            '_data_config.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Profile/Parts/ProfileOverview.vue' => [
-        'file' => 'v3app/src/Modules/Profile/Parts/ProfileOverview.js',
-        'name' => 'ProfileOverview',
-        'src' => 'resources/v3app/src/Modules/Profile/Parts/ProfileOverview.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            'resources/v3app/src/Modules/Profile/Parts/_CustomFields.vue',
-            '_vendor.js',
-            '_fc-bits-ui.js',
-            '__IntlTelInput.js',
-            '_contacts.js',
-            '_fc-bits.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Profile/Parts/_CustomFields.vue' => [
-        'file' => 'v3app/src/Modules/Profile/Parts/_CustomFields.js',
-        'name' => '_CustomFields',
-        'src' => 'resources/v3app/src/Modules/Profile/Parts/_CustomFields.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_fc-bits.js',
-            '_vendor-element-plus.js',
-            '_vendor.js',
-            '_fc-bits-ui.js'
-        ],
-        'dynamicImports' => [
-            'resources/v3app/src/Modules/Settings/parts/CustomContactFields.vue'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/DeveloperWebhooks/_IncomingWebhooks.vue' => [
-        'file' => 'v3app/src/Modules/Settings/DeveloperWebhooks/_IncomingWebhooks.js',
-        'name' => '_IncomingWebhooks',
-        'src' => 'resources/v3app/src/Modules/Settings/DeveloperWebhooks/_IncomingWebhooks.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_ItemCopier2.js',
-            '_vendor.js',
-            '_fc-bits-ui.js',
-            '_DataTable.js',
-            '_SettingsHeader.js',
-            '_SettingsRow.js',
-            '_PromoCard.js'
-        ],
-        'assets' => [
-            'incoming_webhook.png'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/Settings.vue' => [
-        'file' => 'v3app/src/Modules/Settings/Settings.js',
-        'name' => 'Settings',
-        'src' => 'resources/v3app/src/Modules/Settings/Settings.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_SettingsIcons.js',
-            '_fc-bits-ui.js',
-            '_Animation.js',
-            '_vendor.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/SmartLinks/Links.vue' => [
-        'file' => 'v3app/src/Modules/Settings/SmartLinks/Links.js',
-        'name' => 'Links',
-        'src' => 'resources/v3app/src/Modules/Settings/SmartLinks/Links.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '__FormBuilder2.js',
-            '_vendor.js',
-            '_fc-bits-ui.js',
-            '_PaginationBar.js',
-            '_DataTable.js',
-            '_ItemCopier2.js',
-            '_SettingsHeader.js',
-            '__OptionSelector.js',
-            '_smartCodeLevels.js',
-            '_input-popover-dropdown.js',
-            '_CustomIcon.js',
-            '_data_config.js',
-            '_fc-bits.js'
-        ],
-        'assets' => [
-            'smart_links.png'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/SystemAdminTools/_CronJobMonitor.vue' => [
-        'file' => 'v3app/src/Modules/Settings/SystemAdminTools/_CronJobMonitor.js',
-        'name' => '_CronJobMonitor',
-        'src' => 'resources/v3app/src/Modules/Settings/SystemAdminTools/_CronJobMonitor.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_SettingsHeader.js',
-            '_vendor.js',
-            '_fc-bits-ui.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/SystemAdminTools/_DataCleanupPage.vue' => [
-        'file' => 'v3app/src/Modules/Settings/SystemAdminTools/_DataCleanupPage.js',
-        'name' => '_DataCleanupPage',
-        'src' => 'resources/v3app/src/Modules/Settings/SystemAdminTools/_DataCleanupPage.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_fc-bits-ui.js',
-            '_vendor.js',
-            '_SettingsHeader.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/SystemAdminTools/_DatabaseHealth.vue' => [
-        'file' => 'v3app/src/Modules/Settings/SystemAdminTools/_DatabaseHealth.js',
-        'name' => '_DatabaseHealth',
-        'src' => 'resources/v3app/src/Modules/Settings/SystemAdminTools/_DatabaseHealth.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_SettingsHeader.js',
-            '_fc-bits.js',
-            '_BaseCard.js',
-            '_fc-bits-ui.js',
-            '_vendor.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/SystemAdminTools/_DatabaseReset.vue' => [
-        'file' => 'v3app/src/Modules/Settings/SystemAdminTools/_DatabaseReset.js',
-        'name' => '_DatabaseReset',
-        'src' => 'resources/v3app/src/Modules/Settings/SystemAdminTools/_DatabaseReset.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_SettingsHeader.js',
-            '_fc-bits-ui.js',
-            '_vendor.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/_AbandonedCartSettings.vue' => [
-        'file' => 'v3app/src/Modules/Settings/_AbandonedCartSettings.js',
-        'name' => '_AbandonedCartSettings',
-        'src' => 'resources/v3app/src/Modules/Settings/_AbandonedCartSettings.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '__InlineCheckbox.js',
-            '__OptionSelector.js',
-            '_SettingsHeader.js',
-            '_SaveButton.js',
-            '__FormBuilder.js',
-            '_fc-bits-ui.js',
-            '_ItemCopier2.js',
-            '_SettingsRow.js',
-            '_vendor.js',
-            '_PhotoWidget.js',
-            '_input-popover-dropdown2.js',
-            '_smartCodeLevels.js',
-            '_data_config.js',
-            '_fc-bits.js',
-            '__AjaxSelector.js',
-            '__VerifiedEmailInput.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/_AdvancedFeatures.vue' => [
-        'file' => 'v3app/src/Modules/Settings/_AdvancedFeatures.js',
-        'name' => '_AdvancedFeatures',
-        'src' => 'resources/v3app/src/Modules/Settings/_AdvancedFeatures.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_GenericPromo2.js',
-            '_SettingsHeader.js',
-            '_SaveButton.js',
-            '_vendor.js',
-            '_fc-bits-ui.js',
-            '_PromoCard.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/_AiSettings.vue' => [
-        'file' => 'v3app/src/Modules/Settings/_AiSettings.js',
-        'name' => '_AiSettings',
-        'src' => 'resources/v3app/src/Modules/Settings/_AiSettings.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_SettingsHeader.js',
-            '_SaveButton.js',
-            '_SettingsRow.js',
-            '_vendor.js',
-            '_fc-bits-ui.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/_BusinessSetup.vue' => [
-        'file' => 'v3app/src/Modules/Settings/_BusinessSetup.js',
-        'name' => '_BusinessSetup',
-        'src' => 'resources/v3app/src/Modules/Settings/_BusinessSetup.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_SettingsHeader.js',
-            '_SaveButton.js',
-            '_fc-bits-ui.js',
-            '_SettingsRow.js',
-            '_vendor.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/_ComplianceSettings.vue' => [
-        'file' => 'v3app/src/Modules/Settings/_ComplianceSettings.js',
-        'name' => '_ComplianceSettings',
-        'src' => 'resources/v3app/src/Modules/Settings/_ComplianceSettings.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_SettingsHeader.js',
-            '_SaveButton.js',
-            '_SettingsRow.js',
-            '_vendor.js',
-            '_fc-bits-ui.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/_DoubleOptinSettings.vue' => [
-        'file' => 'v3app/src/Modules/Settings/_DoubleOptinSettings.js',
-        'name' => '_DoubleOptinSettings',
-        'src' => 'resources/v3app/src/Modules/Settings/_DoubleOptinSettings.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '__FormBuilder2.js',
-            '_SettingsHeader.js',
-            '_SaveButton.js',
-            '_PreviewIframeBuilder.js',
-            '_EmailPreview.js',
-            '_fc-bits-ui.js',
-            '_BaseCard.js',
-            '_vendor.js',
-            '__OptionSelector.js',
-            '_smartCodeLevels.js',
-            '_input-popover-dropdown.js',
-            '_CustomIcon.js',
-            '_data_config.js',
-            '_fc-bits.js',
-            '_TestEmail.js',
-            '_CampaignSubjectLines.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/_EmailSettings.vue' => [
-        'file' => 'v3app/src/Modules/Settings/_EmailSettings.js',
-        'name' => '_EmailSettings',
-        'src' => 'resources/v3app/src/Modules/Settings/_EmailSettings.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '__FormBuilder2.js',
-            '__OptionSelector.js',
-            '_ItemCopier2.js',
-            '_vendor.js',
-            '_fc-bits-ui.js',
-            '_SettingsHeader.js',
-            '_SaveButton.js',
-            '_SettingsRow.js',
-            '_smartCodeLevels.js',
-            '_input-popover-dropdown.js',
-            '_CustomIcon.js',
-            '_data_config.js',
-            '_fc-bits.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/_GeneralSettings.vue' => [
-        'file' => 'v3app/src/Modules/Settings/_GeneralSettings.js',
-        'name' => '_GeneralSettings',
-        'src' => 'resources/v3app/src/Modules/Settings/_GeneralSettings.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '__InlineCheckbox.js',
-            '__OptionSelector.js',
-            '_vendor.js',
-            '_fc-bits-ui.js',
-            '_SettingsHeader.js',
-            '_SaveButton.js',
-            '_PromoCard.js',
-            '_SettingsRow.js'
-        ],
-        'assets' => [
-            'woo_checkout_subscription.png'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/_IntegrationSettings.vue' => [
-        'file' => 'v3app/src/Modules/Settings/_IntegrationSettings.js',
-        'name' => '_IntegrationSettings',
-        'src' => 'resources/v3app/src/Modules/Settings/_IntegrationSettings.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '__OptionSelector.js',
-            '_SettingsHeader.js',
-            '_SaveButton.js',
-            '_fc-bits-ui.js',
-            '_ProBadge.js',
-            '_vendor.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/_LicenseManagement.vue' => [
-        'file' => 'v3app/src/Modules/Settings/_LicenseManagement.js',
-        'name' => '_LicenseManagement',
-        'src' => 'resources/v3app/src/Modules/Settings/_LicenseManagement.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_SettingsHeader.js',
-            '_vendor.js',
-            '_fc-bits-ui.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/_Managers.vue' => [
-        'file' => 'v3app/src/Modules/Settings/_Managers.js',
-        'name' => '_Managers',
-        'src' => 'resources/v3app/src/Modules/Settings/_Managers.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_PaginationBar.js',
-            '_DataTable.js',
-            '_fc-bits-ui.js',
-            '_SettingsHeader.js',
-            '_SettingsRow.js',
-            '_PromoCard.js',
-            '_vendor.js'
-        ],
-        'assets' => [
-            'crm_managers.png'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/_McpSettings.vue' => [
-        'file' => 'v3app/src/Modules/Settings/_McpSettings.js',
-        'name' => '_McpSettings',
-        'src' => 'resources/v3app/src/Modules/Settings/_McpSettings.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_SettingsHeader.js',
-            '_SettingsRow.js',
-            '_ItemCopier.js',
-            '_BaseCard.js',
-            '_vendor.js',
-            '_fc-bits-ui.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/_MessagingSettings.vue' => [
-        'file' => 'v3app/src/Modules/Settings/_MessagingSettings.js',
-        'name' => '_MessagingSettings',
-        'src' => 'resources/v3app/src/Modules/Settings/_MessagingSettings.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_SettingsHeader.js',
-            '_SaveButton.js',
-            '_ItemCopier2.js',
-            '_PromoCard.js',
-            '_SettingsRow.js',
-            '_BaseCard.js',
-            '_vendor.js',
-            '_fc-bits-ui.js'
-        ],
-        'assets' => [
-            'sms_settings.png'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/_SmtpEmailSetup.vue' => [
-        'file' => 'v3app/src/Modules/Settings/_SmtpEmailSetup.js',
-        'name' => '_SmtpEmailSetup',
-        'src' => 'resources/v3app/src/Modules/Settings/_SmtpEmailSetup.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_ItemCopier2.js',
-            '_SettingsHeader.js',
-            '_vendor.js',
-            '_fc-bits-ui.js'
-        ],
-        'assets' => [
-            'smtpemail.png'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/_SystemLogs.vue' => [
-        'file' => 'v3app/src/Modules/Settings/_SystemLogs.js',
-        'name' => '_SystemLogs',
-        'src' => 'resources/v3app/src/Modules/Settings/_SystemLogs.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_PaginationBar.js',
-            '_DataTable.js',
-            '_SettingsHeader.js',
-            '_fc-bits-ui.js',
-            '_vendor.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Settings/parts/CustomContactFields.vue' => [
-        'file' => 'v3app/src/Modules/Settings/parts/CustomContactFields.js',
-        'name' => 'CustomContactFields',
-        'src' => 'resources/v3app/src/Modules/Settings/parts/CustomContactFields.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_fc-bits-ui.js',
-            '_vendor.js',
-            '_SettingsHeader.js',
-            '_DataTable.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Tags/Tag.vue' => [
-        'file' => 'v3app/src/Modules/Tags/Tag.js',
-        'name' => 'Tag',
-        'src' => 'resources/v3app/src/Modules/Tags/Tag.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor.js',
-            '_fc-bits-ui.js',
-            '_vendor-element-plus.js'
-        ]
-    ],
-    'resources/v3app/src/Modules/Tags/Tags.vue' => [
-        'file' => 'v3app/src/Modules/Tags/Tags.js',
-        'name' => 'Tags',
-        'src' => 'resources/v3app/src/Modules/Tags/Tags.vue',
-        'isDynamicEntry' => true,
-        'imports' => [
-            '_vendor-element-plus.js',
-            '_contacts.js',
-            '_csvCell.js',
-            '_Confirm2.js',
-            '_ActionMenu.js',
-            '_PaginationBar.js',
-            '_DataTable.js',
-            '_FloatingBulkActionShell.js',
-            '_vendor.js',
-            '_fc-bits-ui.js',
-            '_PageHeader.js',
-            '_fc-bits.js',
-            '_Error.js'
-        ]
-    ],
-    'resources/v3app/src/images/crm_managers.png' => [
-        'file' => 'crm_managers.png',
-        'src' => 'resources/v3app/src/images/crm_managers.png'
-    ],
-    'resources/v3app/src/images/incoming_webhook.png' => [
-        'file' => 'incoming_webhook.png',
-        'src' => 'resources/v3app/src/images/incoming_webhook.png'
-    ],
-    'resources/v3app/src/images/smart_links.png' => [
-        'file' => 'smart_links.png',
-        'src' => 'resources/v3app/src/images/smart_links.png'
-    ],
-    'resources/v3app/src/images/sms_settings.png' => [
-        'file' => 'sms_settings.png',
-        'src' => 'resources/v3app/src/images/sms_settings.png'
-    ],
-    'resources/v3app/src/images/smtpemail.png' => [
-        'file' => 'smtpemail.png',
-        'src' => 'resources/v3app/src/images/smtpemail.png'
-    ],
-    'resources/v3app/src/images/woo_checkout_subscription.png' => [
-        'file' => 'woo_checkout_subscription.png',
-        'src' => 'resources/v3app/src/images/woo_checkout_subscription.png'
     ]
 ];

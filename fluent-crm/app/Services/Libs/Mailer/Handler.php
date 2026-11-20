@@ -297,7 +297,7 @@ class Handler extends BaseHandler
             $url = add_query_arg([
                 'action' => 'fluentcrm-post-campaigns-send-now',
                 'time'   => time()
-            ], admin_url('admin-ajax.php'));
+            ], Helper::getLoopbackUrl());
 
             Helper::debugLog('Sent to Background Handler::callBackGround', $url, 'extended');
 
@@ -374,6 +374,13 @@ class Handler extends BaseHandler
 
         $errorMessage = $errorNo ? ('Error #' . $errorNo . ': ' . $error) : 'Unknown cURL failure';
         Helper::debugLog('FluentCRM non-blocking cURL request failed', $errorMessage . ' URL: ' . esc_url_raw($url), 'extended');
+
+        // The server cannot connect to itself over https (7: no connection, 35: TLS handshake).
+        // Send this request over http and let Helper::getLoopbackUrl() use http for a day.
+        if (in_array($errorNo, [7, 35], true) && stripos($url, 'https://') === 0) {
+            fluentCrmSetOptionCache(Helper::HTTPS_LOOPBACK_FAILED_OPTION, time());
+            $url = set_url_scheme($url, 'http');
+        }
 
         self::fireNonBlockingWpRequest($url, $body, $timeout);
     }

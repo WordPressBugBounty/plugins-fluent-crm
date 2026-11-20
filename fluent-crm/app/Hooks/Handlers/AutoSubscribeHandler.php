@@ -255,57 +255,8 @@ class AutoSubscribeHandler
                 return false;
             }
 
-            // check if a contact is exist with the new email id
-            $newSubscriber = Subscriber::where('email', $user->user_email)->first();
-
-            if ($newSubscriber) {
-                // A contact already owns the new address: move the WP-user link to it.
-                // $oldSubscriber may not exist.
-                if ($oldSubscriber && $oldSubscriber->id != $newSubscriber->id) {
-                    fluentCrmDb()->table('fc_subscribers')
-                        ->where('id', $oldSubscriber->id)
-                        ->update([
-                            'user_id' => null
-                        ]);
-                }
-
-                if ($newSubscriber->user_id != $user->ID) {
-                    fluentCrmDb()->table('fc_subscribers')
-                        ->where('id', $newSubscriber->id)
-                        ->update([
-                            'user_id'    => $user->ID,
-                            'updated_at' => current_time('mysql')
-                        ]);
-                }
-
-                $oldSubscriber = false;
-            }
-
-            if ($oldSubscriber) {
-                $oldEmail = $oldSubscriber->email;
-
-                $updateData = [
-                    'email'      => $user->user_email,
-                    'hash'       => md5($user->user_email),
-                    'updated_at' => current_time('mysql'),
-                    'user_id'    => $user->ID
-                ];
-
-                if ($user->first_name) {
-                    $updateData['first_name'] = $user->first_name;
-                }
-
-                if ($user->last_name) {
-                    $updateData['last_name'] = $user->last_name;
-                }
-
-                $updated = fluentCrmDb()->table('fc_subscribers')
-                    ->where('id', $oldSubscriber->id)
-                    ->update($updateData);
-
-                // The raw update bypasses model events, so fire the email-changed hook explicitly.
-                do_action('fluent_crm/contact_email_changed', Subscriber::find($oldSubscriber->id), $oldEmail);
-
+            $updated = $this->applyVerifiedEmailChange($user, $oldSubscriber);
+            if ($updated !== null) {
                 return $updated;
             }
         }
@@ -331,6 +282,96 @@ class AutoSubscribeHandler
         return fluentCrmDb()->table('fc_subscribers')
             ->where('email', $user->user_email)
             ->update($updateData);
+    }
+
+    /**
+     * Point the user's contact at their current, verified email.
+     *
+     * A contact that already holds the address takes over the WP-user link; otherwise the user's
+     * contact gets the new email and the email-changed hook fires. Shared by profile updates and
+     * password resets, so callers must check the email is verified first.
+     *
+     * @param \WP_User $user
+     * @param \FluentCrm\App\Models\Subscriber|null|false $oldSubscriber the user's contact before the change
+     * @return int|null the update result after a rewrite; null when it only moved the link or had no
+     *                  contact to rewrite, so the caller can still run the name-only update
+     */
+    public function applyVerifiedEmailChange($user, $oldSubscriber)
+    {
+        $newSubscriber = Subscriber::where('email', $user->user_email)->first();
+
+        if ($newSubscriber) {
+            // A contact already owns the new address: move the WP-user link to it.
+            // $oldSubscriber may not exist.
+            if ($oldSubscriber && $oldSubscriber->id != $newSubscriber->id) {
+                fluentCrmDb()->table('fc_subscribers')
+                    ->where('id', $oldSubscriber->id)
+                    ->update([
+                        'user_id' => null
+                    ]);
+            }
+
+            if ($newSubscriber->user_id != $user->ID) {
+                fluentCrmDb()->table('fc_subscribers')
+                    ->where('id', $newSubscriber->id)
+                    ->update([
+                        'user_id'    => $user->ID,
+                        'updated_at' => current_time('mysql')
+                    ]);
+            }
+
+            return null;
+        }
+
+        if (!$oldSubscriber) {
+            return null;
+        }
+
+        $oldEmail = $oldSubscriber->email;
+
+        $updateData = [
+            'email'      => $user->user_email,
+            'hash'       => md5($user->user_email),
+            'updated_at' => current_time('mysql'),
+            'user_id'    => $user->ID
+        ];
+
+        if ($user->first_name) {
+            $updateData['first_name'] = $user->first_name;
+        }
+
+        if ($user->last_name) {
+            $updateData['last_name'] = $user->last_name;
+        }
+
+        $updated = fluentCrmDb()->table('fc_subscribers')
+            ->where('id', $oldSubscriber->id)
+            ->update($updateData);
+
+        // The raw update bypasses model events, so fire the email-changed hook explicitly.
+        do_action('fluent_crm/contact_email_changed', Subscriber::find($oldSubscriber->id), $oldEmail);
+
+        return $updated;
+    }
+
+    /**
+     * Replay the contact sync that syncUserUpdate() skipped while a self-changed email was unconfirmed.
+     *
+     * Called only after a password reset has proved the address. The old address is not stored, so the
+     * contact is found by its user link alone.
+     *
+     * @param \WP_User $user
+     * @return int|null|false false when user syncing is off
+     */
+    public function syncProvenEmailChange($user)
+    {
+        if (!Helper::isUserSyncEnabled()) {
+            return false;
+        }
+
+        $oldSubscriber = Subscriber::where('user_id', $user->ID)->first();
+
+        return $this->applyVerifiedEmailChange($user, $oldSubscriber);
     }
 
     public function maybeDeleteContact($userId, $reassignId, $user)

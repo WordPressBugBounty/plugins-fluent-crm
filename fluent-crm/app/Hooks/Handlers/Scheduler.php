@@ -525,7 +525,7 @@ class Scheduler
         $url = add_query_arg([
             'action' => 'fluentcrm-post-campaigns-send-now',
             'time'   => time()
-        ], admin_url('admin-ajax.php'));
+        ], Helper::getLoopbackUrl());
 
         Handler::fireNonBlockingRequest($url, [
             'campaign_id' => null,
@@ -544,7 +544,7 @@ class Scheduler
             'action'      => 'fluentcrm-post-campaigns-emails-processing',
             'campaign_id' => $campaignId,
             'time'        => time()
-        ], admin_url('admin-ajax.php'));
+        ], Helper::getLoopbackUrl());
 
         \FluentCrm\App\Services\Libs\Mailer\Handler::fireNonBlockingRequest($url, [
             'retry' => 1
@@ -582,7 +582,7 @@ class Scheduler
         $url = add_query_arg([
             'action' => 'fluentcrm-post-automation-processing',
             'time'   => time()
-        ], admin_url('admin-ajax.php'));
+        ], Helper::getLoopbackUrl());
 
         Handler::fireNonBlockingRequest($url, [
             'retry' => 1

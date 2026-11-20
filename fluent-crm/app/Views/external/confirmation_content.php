@@ -17,6 +17,6 @@
         <?php endif; ?>
     </div>
     <div class="fluentcrm_un_form_wrapper">
-        <?php echo $body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+        <?php echo wp_kses_post($body); ?>
     </div>
 </div>

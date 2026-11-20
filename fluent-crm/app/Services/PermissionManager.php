@@ -200,9 +200,21 @@ class PermissionManager
             $user->remove_cap($cap);
         }
 
+        $previous = fluentcrm_get_meta($user->ID, 'FluentCrm\App\Models\User', 'manager_permissions');
+        $previous = $previous ? (array)$previous->value : null;
+
         // Validate and store in meta (new permission system)
         $permissions = array_values(array_intersect($allPermissions, $permissions));
         fluentcrm_update_meta($user->ID, 'FluentCrm\App\Models\User', 'manager_permissions', $permissions);
+
+        /**
+         * Fires after a manager's FluentCRM permissions are saved.
+         *
+         * @param \WP_User   $user
+         * @param array|null $previous Previous permissions, null when the user was not a manager yet.
+         * @param array      $permissions
+         */
+        do_action('fluent_crm/manager_permissions_updated', $user, $previous, $permissions);
 
         return $user;
     }
@@ -221,6 +233,8 @@ class PermissionManager
         }
 
         fluentcrm_delete_meta($user->ID, 'FluentCrm\App\Models\User', 'manager_permissions');
+
+        do_action('fluent_crm/manager_permissions_updated', $user, [], null);
 
         return true;
     }

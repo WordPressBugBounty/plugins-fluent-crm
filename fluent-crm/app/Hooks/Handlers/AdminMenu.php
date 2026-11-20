@@ -37,6 +37,8 @@ class AdminMenu
             add_action('admin_enqueue_scripts', array($this, 'loadAssets'), 1);
         }
 
+        $this->maybeRedirectEncodedAppRoute();
+
     }
 
     public function addMenu()
@@ -576,12 +578,40 @@ class AdminMenu
 
     public function mayBeRedirect()
     {
+        // Same switch as SetupWizard::registerPage(): a host that turns the wizard off must not be sent to it.
+        if (!apply_filters('fluentcrm_setup_wizard', true)) {
+            return;
+        }
+
         if (fluentcrm_get_option('fluentcrm_setup_wizard_ran') != 'yes' && !isset($_GET['setup_complete'])) {
             if (current_user_can('manage_options')) {
                 wp_safe_redirect(admin_url('index.php?page=fluentcrm-setup'));
                 exit();
             }
         }
+    }
+
+    /**
+     * Redirects a site-admin page slug holding an encoded app route to the clean slug, then exits.
+     *
+     * An encoded # puts the route inside the page slug, where the asset loader cannot match it.
+     */
+    public function maybeRedirectEncodedAppRoute()
+    {
+        global $pagenow;
+
+        if ($pagenow !== 'admin.php' || !is_blog_admin() || !isset($_GET['page'])) {
+            return;
+        }
+
+        $page = sanitize_text_field(wp_unslash($_GET['page']));
+        if (strpos($page, 'fluentcrm-admin#') !== 0) {
+            return;
+        }
+
+        $appRoute = substr($page, strlen('fluentcrm-admin'));
+        wp_safe_redirect(Helper::getAdminUrl('admin.php?page=fluentcrm-admin') . $appRoute);
+        exit();
     }
 
     public function loadAssets()
@@ -967,6 +997,44 @@ class AdminMenu
              */
             'custom_contact_bulk_actions'         => apply_filters('fluent_crm/custom_contact_bulk_actions', []),
             'crm_editor_frame'                    => $blockEditorUrl,
+            /**
+             * Screens to leave out of the app. Their menu entries are not shown, and their routes open the
+             * dashboard. For hosts that run a feature for their sites themselves (email sending, the license,
+             * system tools). Values are router paths such as '/settings/smtp_settings' or '/add-ons'; a path
+             * also covers the routes under it.
+             *
+             * @since 3.3.2
+             *
+             * @param string[] $routes Router paths. Default: none.
+             */
+            'hidden_routes'                       => array_values(array_filter(array_map('strval', (array) apply_filters('fluent_crm/hidden_routes', [])))),
+            /**
+             * Whether the dashboard shows the "Help Us Grow" card, which asks for a wordpress.org review.
+             *
+             * @since 3.3.2
+             *
+             * @param bool $show Default true.
+             */
+            'show_review_widget'                  => (bool) apply_filters('fluent_crm/show_review_widget', true),
+            'wp_user_import'                      => Helper::isWpUserImportEnabled(),
+            /**
+             * Whether FluentCRM's own documentation shows in the app: the "Tutorial" buttons and links to
+             * developers.fluentcrm.com. A host with its own help can turn it off.
+             *
+             * @since 3.3.2
+             *
+             * @param bool $show Default true.
+             */
+            'show_docs'                           => (bool) apply_filters('fluent_crm/show_docs', true),
+            /**
+             * Whether Email Settings offer the preference-form shortcode and a page to show it on. A host whose
+             * sites have no editable pages can turn it off.
+             *
+             * @since 3.3.2
+             *
+             * @param bool $show Default true.
+             */
+            'show_shortcode_settings'             => (bool) apply_filters('fluent_crm/show_shortcode_settings', true),
         );
 
         if (Arr::get($activatedFeatures, 'company_module')) {
@@ -1006,7 +1074,9 @@ class AdminMenu
 
         wp_enqueue_style('fluentcrm_app_global', fluentCrmMix($appGlobalCss), array(), $this->version);
         wp_enqueue_style('fluentcrm_admin_app1', fluentCrmMix($v3Css), array(), $this->version);
-        // style.css is build-only; Vite injects it in dev mode.
+        // style.css is build-only: the merged CSS of every Element Plus component core
+        // uses, which addons such as FluentCampaign Pro rely on. In dev mode the Vite
+        // server stands in for it (see elementPlusDevThemePlugin in vite.config.mjs).
         if (!\FluentCrm\App\Vite::underDevelopment()) {
             wp_enqueue_style('fluentcrm_vendor', fluentCrmMix($vendorStyle), array(), $this->version);
         }

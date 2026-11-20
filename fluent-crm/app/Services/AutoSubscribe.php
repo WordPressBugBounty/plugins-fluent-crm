@@ -34,7 +34,7 @@ class AutoSubscribe
                     'type'           => 'inline-checkbox',
                     'label'          => '',
                     'checkbox_label' => __('Create new contacts in FluentCRM when users register in WordPress', 'fluent-crm'),
-                    'checkbox_description' => __('Automatically add new user signups as contacts in FluentCRM', 'fluent-crm'),
+                    'checkbox_description' => __('New contacts are subscribed automatically. Enable double opt-in to keep new contacts pending until they confirm their email address.', 'fluent-crm'),
                     'true_label'     => 'yes',
                     'false_label'    => 'no'
                 ],

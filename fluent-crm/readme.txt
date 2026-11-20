@@ -4,7 +4,7 @@ Tags: email marketing, newsletter, crm, email newsletter, subscribers
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.3.1
+Stable tag: 3.3.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -260,6 +260,24 @@ You can report any security bugs found in the source code of FluentCRM plugins t
 10. Pro Integrations
 
 == Changelog ==
+
+= 3.3.5 (Date: November 20, 2026) =
+- New: Audit Log for manager actions, with filters, CSV export, retention and IP settings. Turn it on in Addons.
+- New: Filter All Contacts by dynamic segment and export the results.
+- New: Skip posts in the Latest Posts block, and exclude campaigns by label from the campaign archive.
+- New: Connect AI apps to FluentCRM with one URL through FluentHub, in Settings > AI Configuration > MCP for AI Agents.
+- Improvement: All Contacts filter popover with Status, Segment, Added date, Company and Purchase history.
+- Improvement: Current tags in campaign recipients, full names in the automation picker, and a confirmation before switching email editors.
+- Improvement: More integrations with logos, and a copy button for the campaign archive shortcode.
+- Improvement: MCP tools give clearer errors, keep an email's design when editing it, and use fewer tokens. update-contact-automation-status is renamed to update-funnel-subscriber.
+- Fixed: Fluent Forms double opt-in sending a second confirmation email.
+- Fixed: Sequence reports show rates and revenue again, and sequence emails use the sequence sender settings.
+- Fixed: Email links, webhooks and background requests keep HTTPS.
+- Fixed: CSV import descriptions, bulk delete selection in templates and activities, and automation saves.
+- Fixed: Dynamic segment sorting and counts, recurring campaign day validation, and Latest Posts preview.
+- Fixed: Imported contacts and admin-started message threads are dated in site time.
+- Security: Hardened admin request routing, SmartCode output and automation notes.
+- Other Improvement & Bug Fixes
 
 = 3.3.1 (Date: October 29, 2026) =
 - Hotfix: Contacts page JS error Issue Fixed

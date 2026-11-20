@@ -500,7 +500,7 @@ class ExternalPages
                 FLUENTCRM_EXTERNAL_URL_PARAM => 1,
                 'route'                      => 'unsubscribe',
                 'secure_hash'                => fluentCrmGetContactManagedHash($subscriber->id)
-            ]), site_url('/')),
+            ]), Helper::getSiteUrl('/')),
             'subscriber'      => $subscriber
         ];
 
@@ -518,7 +518,7 @@ class ExternalPages
             'body'    => $emailBody
         ]);
 
-        if (!$isSent) {
+        if (!$isSent || is_wp_error($isSent)) {
             $this->releasePublicSubscriptionRequestSlot($claim);
         }
 
@@ -557,7 +557,7 @@ class ExternalPages
                 'route'                      => 'manage_subscription',
                 'ce_id'                      => $subscriber->id,
                 'secure_hash'                => fluentCrmGetContactManagedHash($subscriber->id)
-            ]), site_url('/')),
+            ]), Helper::getSiteUrl('/')),
             'subscriber'              => $subscriber
         ];
 
@@ -575,7 +575,7 @@ class ExternalPages
             'body'    => $emailBody
         ]);
 
-        if (!$isSent) {
+        if (!$isSent || is_wp_error($isSent)) {
             $this->releasePublicSubscriptionRequestSlot($claim);
         }
 
@@ -798,6 +798,10 @@ class ExternalPages
              */
             $redirect = apply_filters('fluent_crm/parse_campaign_email_text', $redirect, $subscriber);
             $redirect = str_replace(['&amp;', '+'], ['&', '%2B'], $redirect);
+            $redirect = esc_url_raw(trim($redirect), ['http', 'https']);
+            if (!$redirect) {
+                $redirect = false;
+            }
         }
 
         if (!$reason) {
@@ -1825,7 +1829,7 @@ class ExternalPages
             FLUENTCRM_EXTERNAL_URL_PARAM => 1,
             'route'                      => 'email_preview',
             '_e_hash'                    => $email->email_hash
-        ], site_url('/'));
+        ], Helper::getSiteUrl('/'));
         $content = str_replace(['##web_preview_url##', '{{crm_global_email_footer}}', '{{crm_preheader_text}}'], [$preViewUrl, $footerText, $preHeader], $content);
 
         if (Str::contains($content, ['##crm.', '{{crm.'])) {

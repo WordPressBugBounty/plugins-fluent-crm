@@ -547,14 +547,14 @@ class ShortcodeParser
                     'route'                      => 'unsubscribe',
                     'ce_id'                      => $subscriber->email_id,
                     'secure_hash'                => fluentCrmGetContactManagedHash($subscriber->id)
-                ]), site_url('/'));
+                ]), Helper::getSiteUrl('/'));
             case "manage_subscription_url":
                 return add_query_arg(array_filter([
                     FLUENTCRM_EXTERNAL_URL_PARAM => 1,
                     'route'                      => 'manage_subscription',
                     'ce_id'                      => $subscriber->id,
                     'secure_hash'                => fluentCrmGetContactManagedHash($subscriber->id)
-                ]), site_url('/'));
+                ]), Helper::getSiteUrl('/'));
             case "unsubscribe_html":
                 if (!$defaultValue) {
                     $defaultValue = __('Unsubscribe', 'fluent-crm');
@@ -565,7 +565,7 @@ class ShortcodeParser
                     'route'                      => 'unsubscribe',
                     'ce_id'                      => $subscriber->email_id,
                     'secure_hash'                => fluentCrmGetContactManagedHash($subscriber->id)
-                ]), site_url('/'));
+                ]), Helper::getSiteUrl('/'));
 
                 return '<a class="fc_unsub_url" href="' . $url . '">' . $defaultValue . '</a>';
             case "manage_subscription_html":
@@ -578,7 +578,7 @@ class ShortcodeParser
                     'route'                      => 'manage_subscription',
                     'ce_id'                      => $subscriber->id,
                     'secure_hash'                => fluentCrmGetContactManagedHash($subscriber->id)
-                ]), site_url('/'));
+                ]), Helper::getSiteUrl('/'));
 
                 return '<a class="fc_msub_url" href="' . $url . '">' . $defaultValue . '</a>';
             case "activate_button":
@@ -590,7 +590,7 @@ class ShortcodeParser
                     'route'                      => 'confirmation',
                     'hash'                       => $subscriber->hash,
                     'secure_hash'                => $subscriber->getSecureHash()
-                ]), site_url('/'));
+                ]), Helper::getSiteUrl('/'));
 
                 return '<a style="color: #ffffff; background-color: #454545; font-size: 16px; border-radius: 5px; text-decoration: none; font-weight: normal; font-style: normal; padding: 0.8rem 1rem; border-color: #0072ff;" href="' . $url . '">' . $defaultValue . '</a>';
             case "business_name":
@@ -807,7 +807,7 @@ class ShortcodeParser
                 return $defaultValue;
             }
 
-            $linkCache[$wpUser->ID] = network_site_url("wp-login.php?action=rp&key=$key&login=" . rawurlencode($wpUser->user_login), 'login');
+            $linkCache[$wpUser->ID] = network_site_url("wp-login.php?action=rp&key=$key&login=" . rawurlencode($wpUser->user_login), (Helper::shouldForceHttps() ? 'https' : 'login'));
             return $linkCache[$wpUser->ID];
         }
 

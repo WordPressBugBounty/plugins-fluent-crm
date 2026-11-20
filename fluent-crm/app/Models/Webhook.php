@@ -78,7 +78,7 @@ class Webhook extends Meta
             FLUENTCRM_EXTERNAL_URL_PARAM => 1,
             'route'                      => 'contact',
             'hash'                       => $key
-        ], site_url('/'));
+        ], Helper::getSiteUrl('/'));
 
         return static::create([
             'object_type' => 'webhook',

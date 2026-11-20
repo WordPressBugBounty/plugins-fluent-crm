@@ -1058,6 +1058,15 @@ class Subscriber extends Model
         do_action('fluentcrm_contacts_imported_bulk', $insertedModels);
         do_action('fluentcrm_contacts_updated_bulk', $updatedModels);
 
+        /**
+         * Fires once per import batch with both results, so a listener needs no state between
+         * the two legacy hooks above.
+         *
+         * @param Subscriber[] $insertedModels Contacts created by this batch.
+         * @param Collection   $updatedModels  Existing contacts updated by this batch.
+         */
+        do_action('fluent_crm/contacts_imported', $insertedModels, $updatedModels);
+
         $errors = ob_get_clean();
 
         return [

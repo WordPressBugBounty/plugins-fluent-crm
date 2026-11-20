@@ -78,6 +78,6 @@ class DoubleOptinRenderer
             'route'                      => 'confirmation',
             'hash'                       => $subscriber->hash,
             'secure_hash'                => $subscriber->getSecureHash()
-        ], site_url('/'));
+        ], Helper::getSiteUrl('/'));
     }
 }

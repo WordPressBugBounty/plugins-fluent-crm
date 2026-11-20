@@ -294,7 +294,13 @@ class CampaignController extends Controller
         $campaign = Campaign::withoutGlobalScope('type')->findOrFail($campaignId);
 
         $filterType = in_array($filterType, ['click', 'view', 'unopened', 'failed']) ? $filterType : '';
-        $emailsQuery = CampaignEmail::with(['subscriber'])->forCampaignRecipients($campaign->id, [
+        // Opt-in: eager-load each recipient's current tags in one extra query per page.
+        $with = ['subscriber'];
+        if ($request->get('with_tags')) {
+            $with[] = 'subscriber.tags';
+        }
+
+        $emailsQuery = CampaignEmail::with($with)->forCampaignRecipients($campaign->id, [
             'filter_type' => $filterType,
             'search' => $search,
             'link_ids' => $request->get('link_ids', [])
@@ -696,6 +702,9 @@ class CampaignController extends Controller
             ], 422);
         }
 
+        // Scheduling resets recipients_count to 0 until the queue is built; keep the real count for listeners.
+        $recipientsCount = (int)$campaign->recipients_count;
+
         fluentCrmDb()->beginTransaction();
 
         try {
@@ -837,7 +846,7 @@ class CampaignController extends Controller
                 'action'      => 'fluentcrm-post-campaigns-emails-processing',
                 'campaign_id' => $campaignId,
                 'time'        => time()
-            ], admin_url('admin-ajax.php'));
+            ], Helper::getLoopbackUrl());
 
             \FluentCrm\App\Services\Libs\Mailer\Handler::fireNonBlockingRequest($url, [
                 'retry' => 1
@@ -849,9 +858,9 @@ class CampaignController extends Controller
         fluentcrm_update_campaign_meta($campaign->id, '_campaign_sent_by', get_current_user_id());
 
         if ($scheduleAt) {
-            do_action('fluent_crm/campaign_scheduled', $campaign, $campaign->scheduled_at);
+            do_action('fluent_crm/campaign_scheduled', $campaign, $campaign->scheduled_at, $recipientsCount);
         } else {
-            do_action('fluent_crm/campaign_set_send_now', $campaign);
+            do_action('fluent_crm/campaign_set_send_now', $campaign, $recipientsCount);
         }
 
         return $this->sendSuccess([
@@ -1133,6 +1142,12 @@ class CampaignController extends Controller
         Helper::maybeDisableEmojiOnEmail();
         $result = Mailer::send($data, $subscriber, null, true);
 
+        if (is_wp_error($result)) {
+            return $this->sendError([
+                'message' => $result->get_error_message()
+            ], 422);
+        }
+
         return [
             // Codes that show their fallback because they only resolve in the contact's own email.
             'withheld_smartcodes' => $withheld,
@@ -1348,11 +1363,7 @@ class CampaignController extends Controller
 
     public function delete(Request $request, $campaignId)
     {
-        $campaign = Campaign::findOrFail($campaignId);
-
-        $campaign->deleteCampaignData();
-        $campaign->delete();
-        do_action('fluent_crm/campaign_deleted', $campaignId);
+        Campaign::findOrFail($campaignId)->deleteWithData();
 
         return $this->send(['success' => true]);
     }
@@ -1395,10 +1406,7 @@ class CampaignController extends Controller
         if ($actionName == 'delete_campaigns') {
             $campaigns = Campaign::whereIn('id', $campaignIds)->get();
             foreach ($campaigns as $campaign) {
-                $campaignId = $campaign->id;
-                $campaign->deleteCampaignData();
-                $campaign->delete();
-                do_action('fluent_crm/campaign_deleted', $campaignId);
+                $campaign->deleteWithData(['bulk' => true]);
             }
 
             return $this->sendSuccess([
@@ -1509,7 +1517,7 @@ class CampaignController extends Controller
                         fluentCrmSetOptionCache('_fcrm_last_stuck_refire', time(), 200);
 
                         // Do not clear the sending lock here; acquireLock() takes over an expired one.
-                        wp_remote_post(admin_url('admin-ajax.php'), [
+                        wp_remote_post(Helper::getLoopbackUrl(), [
                             'sslverify' => false,
                             'blocking'  => false,
                             'cookies'   => array(),
@@ -1661,24 +1669,7 @@ class CampaignController extends Controller
             ]);
         }
 
-        $campaign->status = 'working';
-        $campaign->save();
-
-        // Keep each row's scheduled_at so range-scheduled pacing resumes; only unscheduled rows get now.
-        CampaignEmail::where('campaign_id', $campaign->id)
-            ->where('status', 'paused')
-            ->whereNotNull('scheduled_at')
-            ->update([
-                'status' => 'scheduled'
-            ]);
-
-        CampaignEmail::where('campaign_id', $campaign->id)
-            ->where('status', 'paused')
-            ->whereNull('scheduled_at')
-            ->update([
-                'status'       => 'scheduled',
-                'scheduled_at' => current_time('mysql')
-            ]);
+        $campaign->resumeSending();
 
         \FluentCrm\App\Hooks\Handlers\Scheduler::fireSendNowRequest();
 
@@ -1809,17 +1800,7 @@ class CampaignController extends Controller
             ];
         }
 
-        $campaign->status = 'draft';
-        $campaign->save();
-
-        // Only unsent emails are removed; sent history is never deleted here.
-        CampaignEmail::where('campaign_id', $campaign->id)
-            ->whereNotIn('status', CampaignEmail::STARTED_STATUSES)
-            ->delete();
-
-        CampaignEmail::withoutGlobalScope('type')->where('campaign_id', $campaign->id)
-            ->whereIn('status', ['scheduled', 'scheduling'])
-            ->delete();
+        $campaign->unscheduleSending();
 
         return [
             'message' => __('The campaign has been unscheduled.', 'fluent-crm')

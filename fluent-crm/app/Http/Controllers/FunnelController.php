@@ -438,6 +438,14 @@ class FunnelController extends Controller
                 $funnel->updateMeta('description', $description);
             }
 
+            /**
+             * Fires after a manager creates an automation.
+             *
+             * @param Funnel $funnel
+             * @param array  $context ['via' => blank|clone|import|template, 'from_id' => int (clone)]
+             */
+            do_action('fluent_crm/funnel_created', $funnel, ['via' => 'blank']);
+
             return [
                 'funnel'  => $funnel,
                 'message' => __('Automation has been created. Please configure it now.', 'fluent-crm')
@@ -450,6 +458,14 @@ class FunnelController extends Controller
     public function delete(Request $request, $funnelId)
     {
         $funnel = Funnel::findOrFail($funnelId);
+
+        /**
+         * Fires before an automation and its steps are deleted, while the model is still loaded.
+         *
+         * @param Funnel $funnel
+         * @param array  $context ['bulk' => bool]
+         */
+        do_action('fluent_crm/before_funnel_deleted', $funnel, ['bulk' => false]);
 
         $sequences = FunnelSequence::where('funnel_id', $funnelId)->get();
         foreach ($sequences as $deletingSequence) {
@@ -653,6 +669,13 @@ class FunnelController extends Controller
             ], $e->getCode() === 403 ? 403 : 422);
         }
 
+        /**
+         * Fires after a manager saves an automation's steps from the editor.
+         *
+         * @param Funnel $funnel
+         */
+        do_action('fluent_crm/funnel_sequences_saved', $funnel);
+
         return [
             'sequences' => $this->getFunnelSequences($funnel, true),
             'message'   => __('The sequence has been updated.', 'fluent-crm')
@@ -821,6 +844,16 @@ class FunnelController extends Controller
 
         FunnelSubscriber::whereIn('id', $funnel_subscriber_ids)->delete();
 
+        foreach ($items->groupBy('funnel_id') as $removedFunnelId => $removed) {
+            /**
+             * Fires after a manager removes contacts from an automation.
+             *
+             * @param int   $funnelId
+             * @param int[] $subscriberIds
+             */
+            do_action('fluent_crm/funnel_contacts_removed', (int)$removedFunnelId, $removed->pluck('subscriber_id')->toArray());
+        }
+
         return [
             'message' => __('Selected contacts have been removed from this automation', 'fluent-crm')
         ];
@@ -851,10 +884,20 @@ class FunnelController extends Controller
             ]);
         }
 
+        $oldStatus = $funnel->status;
         $funnel->status = $newStatus;
         $funnel->save();
 
         (new FunnelHandler())->resetFunnelIndexes();
+
+        /**
+         * Fires after a manager publishes an automation or sets it to draft.
+         *
+         * @param Funnel $funnel
+         * @param string $from
+         * @param string $to
+         */
+        do_action('fluent_crm/funnel_status_changed', $funnel, $oldStatus, $newStatus);
 
         return [
             /* translators: %s: subscription status */
@@ -892,6 +935,7 @@ class FunnelController extends Controller
                 if ($oldStatus != $newStatus) {
                     $funnel->status = $newStatus;
                     $funnel->save();
+                    do_action('fluent_crm/funnel_status_changed', $funnel, $oldStatus, $newStatus);
                 }
             }
 
@@ -907,6 +951,7 @@ class FunnelController extends Controller
             $funnels = Funnel::whereIn('id', $funnelIds)->get();
 
             foreach ($funnels as $funnel) {
+                do_action('fluent_crm/before_funnel_deleted', $funnel, ['bulk' => true]);
                 $sequences = FunnelSequence::where('funnel_id', $funnel->id)->get();
 
                 $labelIds = TermRelation::where('object_id', $funnel->id)
@@ -1074,6 +1119,8 @@ class FunnelController extends Controller
 
         (new FunnelHandler())->resetFunnelIndexes();
 
+        do_action('fluent_crm/funnel_created', $funnel, ['via' => 'clone', 'from_id' => (int)$oldFunnel->id]);
+
         return [
             'message' => __('The automation has been cloned.', 'fluent-crm'),
             'funnel'  => $funnel
@@ -1106,6 +1153,8 @@ class FunnelController extends Controller
             ], 422);
         }
 
+        do_action('fluent_crm/funnel_created', $funnel, ['via' => 'import']);
+
         return [
             'message' => __('The automation has been imported.', 'fluent-crm'),
             'funnel'  => $funnel
@@ -1127,6 +1176,8 @@ class FunnelController extends Controller
         }
 
         FunnelHelper::removeSubscribersFromFunnel($funnelId, $ids);
+
+        do_action('fluent_crm/funnel_contacts_removed', (int)$funnel->id, $ids);
 
         return [
             'message' => __('Contact has been removed from this automation', 'fluent-crm')
@@ -1518,6 +1569,8 @@ class FunnelController extends Controller
             ], 422);
         }
 
+        do_action('fluent_crm/funnel_created', $funnel, ['via' => 'template']);
+
         return [
             'funnel'  => $funnel,
             'message' => __('Automation has been created from template', 'fluent-crm')
@@ -1624,7 +1677,8 @@ class FunnelController extends Controller
         $oldNewMaps = [];
 
         foreach ($sequences as $index => $sequence) {
-            $oldId = $sequence['id'];
+            // Imported steps can omit their source ID when nothing references them.
+            $oldId = $sequence['id'] ?? 0;
             unset($sequence['id']);
             unset($sequence['created_at']);
             unset($sequence['updated_at']);

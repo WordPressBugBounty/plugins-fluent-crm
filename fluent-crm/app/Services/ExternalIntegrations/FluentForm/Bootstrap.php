@@ -452,6 +452,9 @@ class Bootstrap extends IntegrationManagerController
             return false;
         }
 
+        $isFreshConfirmation = $this->isFreshConfirmation($form, $formData, $contact['email']);
+        $isConfirmed = $isFreshConfirmation || $entry->status == 'confirmed';
+
         if (isset($contact['country'])) {
             $country = FunnelHelper::getCountryShortName($contact['country']);
             if ($country) {
@@ -537,7 +540,7 @@ class Bootstrap extends IntegrationManagerController
                 return false;
             }
 
-            if ($entry->status == 'confirmed' && $subscriber->status != 'subscribed') {
+            if ($isConfirmed && $subscriber->status != 'subscribed' && $this->mayConfirmStatus($subscriber->status, $isFreshConfirmation)) {
                 $subscriber = $subscriber->updateStatus('subscribed');
             }
 
@@ -590,7 +593,7 @@ class Bootstrap extends IntegrationManagerController
                 return false;
             }
 
-            if ($entry->status == 'confirmed' && $subscriber->status != 'subscribed') {
+            if ($isConfirmed && $subscriber->status != 'subscribed' && $this->mayConfirmStatus($subscriber->status, $isFreshConfirmation)) {
                 $subscriber = $subscriber->updateStatus('subscribed');
             }
 
@@ -852,6 +855,62 @@ class Bootstrap extends IntegrationManagerController
         }
 
         return $validInputs;
+    }
+
+    /**
+     * Whether this feed run is the Fluent Forms double opt-in confirmation of this address.
+     *
+     * The entry status cannot tell: Fluent Forms Pro runs the integrations before it marks the
+     * entry "confirmed", and a later replay or payment event still sees that stored status. The
+     * confirmation request is the one place the action has fired, and only the form's DOI email
+     * field received the link, so another mapped address in the same request is not verified.
+     *
+     * @param object $form
+     * @param array  $formData
+     * @param string $email The contact email this feed resolved.
+     * @return bool
+     */
+    private function isFreshConfirmation($form, $formData, $email)
+    {
+        if (!did_action('fluentform/entry_confirmation')) {
+            return false;
+        }
+
+        $settings = fluentCrmDb()->table('fluentform_form_meta')
+            ->where('form_id', $form->id)
+            ->where('meta_key', 'double_optin_settings')
+            ->value('value');
+        $emailField = Arr::get((array) json_decode((string) $settings, true), 'email_field');
+
+        if (!$emailField) {
+            return false;
+        }
+
+        $verifiedEmail = trim((string) ArrayHelper::get($formData, $emailField));
+
+        return $verifiedEmail && strtolower($verifiedEmail) === strtolower(trim($email));
+    }
+
+    /**
+     * Whether a confirmed submission may move a contact with this status to subscribed.
+     *
+     * Non-suppressed contacts may always be confirmed. A fresh confirmation is new consent, so it
+     * may also recover an unsubscribed contact, the same rule as FluentCRM's own double opt-in
+     * page (ExternalPages::confirmationPage()): only an admin may lift bounced, complained or
+     * spammed, since a click (or a mail scanner's prefetch) does not prove the mailbox is healthy.
+     * Any suppressed contact on a replay or payment event is left alone.
+     *
+     * @param string $status Current contact status.
+     * @param bool   $isFreshConfirmation
+     * @return bool
+     */
+    private function mayConfirmStatus($status, $isFreshConfirmation)
+    {
+        if (!in_array($status, fluentcrm_strict_statues(), true)) {
+            return true;
+        }
+
+        return $isFreshConfirmation && $status === 'unsubscribed';
     }
 
     private function registerPaymentEvents()

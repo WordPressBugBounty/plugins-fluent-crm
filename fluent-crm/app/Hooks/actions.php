@@ -173,6 +173,7 @@ add_action('wp_loaded', function () use ($app) {
 add_action('init', function () {
     (new \FluentCrm\App\Hooks\Handlers\ContactActivityLogger())->register();
     (new \FluentCrm\App\Hooks\Handlers\ActivityLogHandler())->register();
+    (new \FluentCrm\App\Hooks\Handlers\AuditLogHandler())->register();
 });
 
 /*

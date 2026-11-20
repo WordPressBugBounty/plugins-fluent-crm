@@ -28,6 +28,27 @@ class AiController extends Controller
         'openrouter' => ['openrouter/auto'],
     ];
 
+    /**
+     * Whether the AI settings offer WordPress's own AI connectors as a provider (WordPress 7+).
+     *
+     * @return bool
+     */
+    private function hasWordPressAi()
+    {
+        global $wp_version;
+
+        /**
+         * Whether WordPress's own AI connectors are offered as a provider. Their settings live in wp-admin
+         * (options-connectors.php); a host whose users never see wp-admin can turn them off, and users then pick
+         * a provider with their own API key.
+         *
+         * @since 3.3.2
+         *
+         * @param bool $hasWordPressAi Default: true on WordPress 7 and later.
+         */
+        return (bool) apply_filters('fluent_crm/has_wordpress_ai', intval(explode('.', $wp_version)[0]) >= 7);
+    }
+
     public function getSettings(Request $request)
     {
         $settings = $this->getSavedSettings();
@@ -36,8 +57,7 @@ class AiController extends Controller
             $settings['api_key'] = '****' . substr($settings['api_key'], -4);
         }
 
-        global $wp_version;
-        $hasWordPressAi = (intval(explode('.', $wp_version)[0]) >= 7);
+        $hasWordPressAi = $this->hasWordPressAi();
         $connectorsUrl = admin_url('options-connectors.php');
 
         return $this->sendSuccess([
@@ -61,8 +81,7 @@ class AiController extends Controller
             $isEnabled = 'no';
         }
 
-        global $wp_version;
-        $hasWordPressAi = (intval(explode('.', $wp_version)[0]) >= 7);
+        $hasWordPressAi = $this->hasWordPressAi();
         if ($provider === 'wordpress' && !$hasWordPressAi) {
             return $this->sendError([
                 'message' => __('WordPress AI is only supported in WordPress 7.0 or higher.', 'fluent-crm'),

@@ -196,7 +196,10 @@ class TagsController extends Controller
     }
 
     /**
-     * Store a tag.
+     * Bulk store tags.
+     *
+     * A tag's description is saved when its key is sent; an empty string clears it. A missing
+     * or null description keeps the stored one, so a CSV without that column does not erase it.
      */
     public function storeBulk()
     {
@@ -217,9 +220,15 @@ class TagsController extends Controller
                 $tag['slug'] = Helper::slugify($tag['title']);
             }
 
+            $values = ['title' => sanitize_text_field($tag['title'])];
+
+            if (isset($tag['description'])) {
+                $values['description'] = Helper::sanitizeSegmentDescription($tag['description']);
+            }
+
             $tag = Tag::updateOrCreate(
                 ['slug' => sanitize_title($tag['slug'], 'display')],
-                ['title' => sanitize_text_field($tag['title'])]
+                $values
             );
 
             $createdIds[] = $tag->id;
@@ -260,7 +269,8 @@ class TagsController extends Controller
         $tag->delete();
 
         do_action('fluentcrm_tag_deleted', $tagId);
-        do_action('fluent_crm/tag_deleted', $tagId);
+        // The trailing $tag (the deleted model) lets listeners keep its title.
+        do_action('fluent_crm/tag_deleted', $tagId, $tag);
 
         return $this->sendSuccess([
             'message' => __('The tag has been deleted.', 'fluent-crm')
@@ -276,10 +286,11 @@ class TagsController extends Controller
 
         if ($tagIds) {
             foreach ($tagIds as $tagId) {
+                $tag = Tag::find($tagId);
                 Tag::where('id', $tagId)->delete();
                 do_action('fluentcrm_tag_deleted', $tagId);
 
-                do_action('fluent_crm/tag_deleted', $tagId);
+                do_action('fluent_crm/tag_deleted', $tagId, $tag);
             }
         }
 

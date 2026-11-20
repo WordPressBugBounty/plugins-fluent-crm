@@ -212,7 +212,8 @@ class MailerLiteMigrator extends BaseMigrator
             $data = [
                 'email'      => $subscriber['email'],
                 'first_name' => $subscriber['name'],
-                'created_at' => gmdate('Y-m-d H:i:s', strtotime($subscriber['date_created'])),
+                // MailerLite sends this date without an offset; it is read as UTC.
+                'created_at' => $this->contactCreatedAt($subscriber['date_created']),
                 'source'     => 'MailerLite',
                 'status'     => 'subscribed',
                 'ip'         => $subscriber['signup_ip']
