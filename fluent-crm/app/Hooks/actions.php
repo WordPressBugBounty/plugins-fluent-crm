@@ -5,8 +5,8 @@
  */
 
 /*
- * Note: Namespace will be added automatically. For example, if you use MyClass
- * as the controller name then it will become FluentCrm\App\Hooks\Handlers\MyClass.
+ * Register hooks with add_action() / add_filter() and a [$object, 'method'] callback.
+ * Handler classes live in FluentCrm\App\Hooks\Handlers.
  */
 
 // Init scheduled tasks
@@ -40,35 +40,9 @@ add_action('fluentcrm_contacts_filter_activities', function ($query, $filters) {
 
 // Add admin init
 
-$app->addAction('wp_loaded', 'AdminMenu@init');
-
-$app->addAction('init', 'ExternalPages@route', 99);
-
-$app->addAction('wp_ajax_fluentcrm_unsubscribe_ajax', 'ExternalPages@handleUnsubscribe');
-$app->addAction('wp_ajax_nopriv_fluentcrm_unsubscribe_ajax', 'ExternalPages@handleUnsubscribe');
-
-$app->addAction('wp_ajax_fluentcrm_request_unsubscribe_ajax', 'ExternalPages@handleUnsubscribeRequestAjax');
-$app->addAction('wp_ajax_nopriv_fluentcrm_request_unsubscribe_ajax', 'ExternalPages@handleUnsubscribeRequestAjax');
-
-$app->addAction('wp_ajax_fluentcrm_manage_preferences_ajax', 'ExternalPages@handleManageSubPref');
-$app->addAction('wp_ajax_nopriv_fluentcrm_manage_preferences_ajax', 'ExternalPages@handleManageSubPref');
-
-
-$app->addAction('wp_ajax_fluentcrm_request_manage_subscription_ajax', 'ExternalPages@handleManageSubRequestAjax');
-$app->addAction('wp_ajax_nopriv_fluentcrm_request_manage_subscription_ajax', 'ExternalPages@handleManageSubRequestAjax');
-
-
-$app->addAction('wp_ajax_fluentcrm_callback_for_background', 'ExternalPages@handleBackgroundProcessCallback');
-$app->addAction('wp_ajax_nopriv_fluentcrm_callback_for_background', 'ExternalPages@handleBackgroundProcessCallback');
-
-$app->addAction('wp_ajax_fluent_crm_account_form', 'PrefFormHandler@handleAjax');
-$app->addAction('wp_ajax_nopriv_fluent_crm_account_form', 'PrefFormHandler@handleAjax');
-
-
-// Fallback for funnel sequence save ajax
-$app->addAction('wp_ajax_fluentcrm_save_funnel_sequence_ajax', 'FunnelHandler@saveSequences');
-$app->addAction('wp_ajax_fluentcrm_save_funnel_email_action', 'FunnelHandler@saveEmailAction');
-$app->addAction('wp_ajax_fluentcrm_save_campaign_email_body', 'FunnelHandler@saveCampaignEmail');
+(new \FluentCrm\App\Hooks\Handlers\AdminMenu())->register();
+(new \FluentCrm\App\Hooks\Handlers\ExternalPages())->register();
+(new \FluentCrm\App\Hooks\Handlers\PrefFormHandler())->register();
 
 
 
@@ -91,31 +65,11 @@ add_action('init', function () {
 }, 10);
 
 
-$app->addAction('fluentcrm_subscriber_status_to_subscribed', 'FunnelHandler@resumeSubscriberFunnels', 1, 2);
 
 /*
  * Cleanup Hooks
  */
-$app->addAction('fluentcrm_after_subscribers_deleted', 'Cleanup@deleteSubscribersAssets', 10, 1);
-$app->addAction('fluent_crm/campaign_deleted', 'Cleanup@deleteCampaignAssets', 10, 1);
-$app->addAction('fluent_crm/list_deleted', 'Cleanup@deleteListAssets', 10, 1);
-$app->addAction('fluent_crm/tag_deleted', 'Cleanup@deleteTagAssets', 10, 1);
-$app->addAction('fluent_crm/campaign_archived', 'Cleanup@archiveCampaignAssets', 10, 1);
-$app->addAction('fluent_crm/sync_subscriber_delete_setting', 'Cleanup@SyncSubscriberDeleteSettings', 10, 2);
-
-$app->addAction('fluentcrm_subscriber_status_to_unsubscribed', 'Cleanup@handleUnsubscribe');
-$app->addAction('fluentcrm_subscriber_status_to_bounced', 'Cleanup@handleUnsubscribe');
-$app->addAction('fluentcrm_subscriber_status_to_complained', 'Cleanup@handleUnsubscribe');
-$app->addAction('fluentcrm_subscriber_status_to_spammed', 'Cleanup@handleUnsubscribe');
-
-$app->addAction('fluent_crm/contact_email_changed', 'Cleanup@handleContactEmailChanged');
-$app->addAction('fluent_crm/subscriber_confirmed_via_double_optin', 'Cleanup@resetSoftBounceCount');
-$app->addAction('fluentcrm_subscriber_status_to_subscribed', 'Cleanup@resetSoftBounceCount', 10, 1);
-$app->addAction('delete_user', 'Cleanup@handleUserDelete', 10, 3);
-$app->addAction('fluent_crm/company_deleted', 'Cleanup@handleCompanyDelete', 10, 1);
-$app->addAction('after_password_reset', 'Cleanup@handleUserPasswordChanged', 10, 1);
-$app->addAction('after_password_reset', 'Cleanup@clearUnverifiedEmail', 5, 1);
-$app->addAction('profile_update', 'Cleanup@flagUnverifiedEmailChange', 20, 2);
+(new \FluentCrm\App\Hooks\Handlers\Cleanup())->register();
 
 add_action('fluent_crm/debug_log', function ($logData) {
     if (!is_array($logData) || empty($logData['title'])) {
@@ -128,7 +82,7 @@ add_action('fluent_crm/debug_log', function ($logData) {
 /*
  * Admin Bar
  */
-$app->addAction('admin_bar_menu', 'AdminBar@init');
+(new \FluentCrm\App\Hooks\Handlers\AdminBar())->register();
 
 add_action('wp_ajax_nopriv_fluentcrm-post-campaigns-emails-processing', function () use ($app) {
     $campaignId = isset($_REQUEST['campaign_id']) ? intval($_REQUEST['campaign_id']) : 0;
@@ -191,6 +145,29 @@ if (!empty($_GET['page']) && 'fluentcrm-setup' == $_GET['page']) {
     }, 999);
 }
 
+
+// These requests can render contact-specific shortcodes and builder conditions into public pages.
+add_action('send_headers', function () {
+    if (empty($_COOKIE['fc_hash_secure']) && empty($_REQUEST['_fc_secure_hash'])) {
+        return;
+    }
+
+    /**
+     * Filter whether pages requested by a cookie-identified contact are kept out of shared caches.
+     * Return false only when no public page renders contact-specific content, or the page cache
+     * already varies on the fc_hash_secure cookie.
+     *
+     * @param bool Whether to send no-cache headers. Default true.
+     */
+    if (!apply_filters('fluent_crm/no_cache_for_identified_contact', true)) {
+        return;
+    }
+
+    if (!defined('DONOTCACHEPAGE')) {
+        define('DONOTCACHEPAGE', true);
+    }
+    nocache_headers();
+});
 
 add_shortcode('fluentcrm_pref', function ($atts, $content) {
     return (new \FluentCrm\App\Hooks\Handlers\PrefFormHandler())->handleShortCode($atts, $content);

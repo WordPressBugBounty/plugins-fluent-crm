@@ -7,6 +7,7 @@ use FluentCrm\App\Models\FunnelMetric;
 use FluentCrm\App\Models\FunnelSubscriber;
 use FluentCrm\App\Models\Subscriber;
 use FluentCrm\App\Services\Funnel\FunnelProcessor;
+use FluentCrm\App\Services\Helper;
 use FluentCrm\App\Services\Libs\ConditionAssessor;
 use FluentCrm\Framework\Support\Arr;
 
@@ -211,18 +212,27 @@ class AbandonCartRunner
     /**
      * Contact fields from the cart's billing data, plus the abandoned-cart status, tags and lists.
      *
+     * The cart pairs the session's user ID with an email the visitor typed at checkout, so the
+     * user is linked only when they own that email (their account email, proven). Otherwise the
+     * contact is left to createOrUpdate's own lookup by email.
+     *
      * @param AbandonCartModel $abandonCart
      * @return array
      */
     protected function contactDataFromCart(AbandonCartModel $abandonCart)
     {
+        $cartUser = $abandonCart->user_id ? get_user_by('ID', $abandonCart->user_id) : false;
+        $userId = $cartUser && $abandonCart->email
+            && strtolower($cartUser->user_email) === strtolower($abandonCart->email)
+            && Helper::isUserEmailVerified($cartUser) ? $cartUser->ID : null;
+
         $customData = Arr::get($abandonCart->cart, 'customer_data', []);
         $cartSettings = AbCartHelper::getSettings();
         $contactData = array_filter([
             'email'          => $abandonCart->email,
             'first_name'     => Arr::get($customData, 'billingAddress.first_name'),
             'last_name'      => Arr::get($customData, 'billingAddress.last_name'),
-            'user_id'        => $abandonCart->user_id,
+            'user_id'        => $userId,
             'full_name'      => $abandonCart->full_name,
             'status'         => Arr::get($cartSettings, 'new_contact_status', 'transactional'),
             'address_line_1' => Arr::get($customData, 'billingAddress.address_1'),

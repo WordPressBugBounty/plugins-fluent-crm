@@ -2,6 +2,7 @@
 
 namespace FluentCrm\App\Http\Policies;
 
+use FluentCrm\App\Services\AjaxOptionPermissions;
 use FluentCrm\Framework\Http\Request\Request;
 
 /**
@@ -32,5 +33,34 @@ class ReportPolicy extends BasePolicy
     public function deleteEmails(Request $request)
     {
         return $this->currentUserCan('fcrm_manage_email_delete');
+    }
+
+    /**
+     * The requested option key decides the data source, so it decides the permission.
+     * Dashboard access alone opens no key; see AjaxOptionPermissions for the map.
+     *
+     * @param \FluentCrm\Framework\Http\Request\Request $request
+     * @return bool
+     */
+    public function getAjaxOptions(Request $request)
+    {
+        // Read the key exactly as OptionsController::getAjaxOptions does.
+        return AjaxOptionPermissions::currentUserCanUse(
+            AjaxOptionPermissions::forOptionKey($request->getSafe('option_key'))
+        );
+    }
+
+    /**
+     * The requested provider decides the data source, so it decides the permission.
+     *
+     * @param \FluentCrm\Framework\Http\Request\Request $request
+     * @return bool
+     */
+    public function getCascadeSelections(Request $request)
+    {
+        // Read the provider exactly as OptionsController::getCascadeSelections does.
+        return AjaxOptionPermissions::currentUserCanUse(
+            AjaxOptionPermissions::forCascadeProvider($request->get('provider'))
+        );
     }
 }

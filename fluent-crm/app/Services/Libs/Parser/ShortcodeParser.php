@@ -380,6 +380,21 @@ class ShortcodeParser
     }
 
     /**
+     * Whether text holds a crm.* smartcode that only parseCrmValue() resolves.
+     *
+     * Gates use this before applying fluent_crm/parse_extended_crm_text. The extended parse trims
+     * the code, so {{ crm.manage_subscription_url }} and ## crm.unsubscribe_url ## are supported
+     * forms and must pass the gate like {{crm.x}} and ##crm.x##.
+     *
+     * @param mixed $text
+     * @return bool
+     */
+    public static function hasExtendedCrmSmartCode($text)
+    {
+        return is_string($text) && preg_match('/(?:\{\{|##)\s*crm\s*\./', $text) === 1;
+    }
+
+    /**
      * Make a resolved smartcode value unable to form a smartcode on a later parse.
      *
      * Values come from data the contact or a third party controls (names, addresses, custom fields,
@@ -618,10 +633,15 @@ class ShortcodeParser
             $data = $subscriber->toArray();
 
             if ($valueKey == 'full_name') {
-                return $subscriber->full_name !== '' ? $subscriber->full_name : $defaultValue;
+                $value = $subscriber->full_name;
+            } else {
+                $value = Arr::get($data, $valueKey);
             }
 
-            $value = Arr::get($data, $valueKey);
+            // Older imports may have stored markup in plain contact fields.
+            if (is_string($value) && strpos($value, '<') !== false) {
+                $value = wp_strip_all_tags($value);
+            }
 
             // A stored 0 is a real value; only missing or empty values use the fallback.
             return ($value === null || $value === '') ? $defaultValue : $value;

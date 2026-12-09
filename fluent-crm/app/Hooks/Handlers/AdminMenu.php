@@ -21,6 +21,14 @@ use FluentCrm\Framework\Support\Arr;
  */
 class AdminMenu
 {
+    /**
+     * Register the admin menu bootstrap.
+     */
+    public function register()
+    {
+        add_action('wp_loaded', [$this, 'init']);
+    }
+
     public $version = FLUENTCRM_PLUGIN_VERSION;
 
     protected static $mainScriptLoaded = false;
@@ -1043,6 +1051,14 @@ class AdminMenu
             $data['company_profile_sections'] = Helper::getCompanyProfileSections();
             $data['company_custom_fields'] = fluentcrm_get_custom_company_fields();
         }
+        /**
+         * The name after the screen title in the browser tab ("Contacts - FluentCRM"). A host that runs the app under
+         * the customer's own name answers with that name.
+         *
+         * @param string $suffix
+         */
+        $data['title_suffix'] = (string) apply_filters('fluent_crm/title_suffix', 'FluentCRM');
+
         /**
          * Filter the admin variables for FluentCRM.
          *

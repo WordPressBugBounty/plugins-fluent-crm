@@ -244,7 +244,7 @@ class TemplateController extends Controller
         if($footerSettings) {
             if (($footerSettings['custom_footer'] == 'yes') && !Helper::hasComplianceText($footerSettings['footer_content'])) {
                 return $this->sendError([
-                    'message' => __('##crm.manage_subscription_url## or ##crm.unsubscribe_url## is required for compliance. Please include an unsubscribe or manage subscription link.', 'fluent-crm')
+                    'message' => __('##crm.manage_subscription_url##, ##crm.unsubscribe_url##, {{crm.manage_subscription_url}} or {{crm.unsubscribe_url}} is required for compliance. Please include an unsubscribe or manage subscription link.', 'fluent-crm')
                 ]);
             }
         }

@@ -87,6 +87,14 @@ class Subscriber extends Model
                 return;
             }
 
+            // A link that rests only on an unproven email does not follow the contact to a new address:
+            // the emails would differ, and the user could then read the contact (Contacts::getCurrentContact()).
+            if ($model->isDirty('email') && $model->getOriginal('user_id')
+                && Helper::isUnverifiedEmailLink($model->getOriginal('user_id'), $model->getOriginal('email'))) {
+                $model->user_id = null;
+                return;
+            }
+
             if ($model->user_id && Helper::isUserSyncEnabled()) {
                 // Start from the link stored before this save; callers may derive user_id from the new email.
                 $user = get_user_by('ID', $model->getOriginal('user_id') ?: $model->user_id);
@@ -102,11 +110,24 @@ class Subscriber extends Model
                     return;
                 }
 
+                // The contact's name is not shown to a user who has not proved the contact's email.
+                if ($user && Helper::isUnverifiedEmailLink($user->ID, $model->email)) {
+                    return;
+                }
+
+                if ($user && !current_user_can('edit_user', $user->ID)) {
+                    // A CRM edit may change the contact address, but cannot move the linked WP account.
+                    if ($model->isDirty('email') && strcasecmp($model->email, $user->user_email) !== 0) {
+                        $model->user_id = null;
+                    }
+                    return;
+                }
+
                 if ($user) {
-                    if ($model->first_name && $model->first_name != $user->first_name) {
+                    if ($model->isDirty('first_name') && $model->first_name && $model->first_name != $user->first_name) {
                         update_user_meta($user->ID, 'first_name', $model->first_name);
                     }
-                    if ($model->last_name && $model->last_name != $user->last_name) {
+                    if ($model->isDirty('last_name') && $model->last_name && $model->last_name != $user->last_name) {
                         update_user_meta($user->ID, 'last_name', $model->last_name);
                     }
 
@@ -120,7 +141,7 @@ class Subscriber extends Model
                      * @since 2.3.1
                      *
                      */
-                    if ($email_mismatch && apply_filters('fluentcrm_update_wp_user_email_on_change', false)) {
+                    if ($model->isDirty('email') && $email_mismatch && apply_filters('fluentcrm_update_wp_user_email_on_change', false)) {
                         $user->user_email = $model->email;
                         wp_update_user($user);
                     }
@@ -148,6 +169,22 @@ class Subscriber extends Model
         'phone',
         'status'
     ];
+
+    /**
+     * An email match cannot take a contact linked to another existing WordPress user.
+     */
+    public function scopeAvailableToWpUser($query, $userId)
+    {
+        global $wpdb;
+
+        return $query->where(function ($query) use ($userId, $wpdb) {
+            $query->whereNull('user_id')
+                ->orWhere('user_id', $userId)
+                ->orWhereNotIn('user_id', function ($users) use ($wpdb) {
+                    $users->select('ID')->from(fluentCrmDb()->raw($wpdb->users));
+                });
+        });
+    }
 
     /**
      * Local scope to filter subscribers by search/query string
@@ -870,6 +907,14 @@ class Subscriber extends Model
         foreach ($data as $item) {
             $item['hash'] = md5($item['email']);
             $lowEmail = strtolower($item['email']);
+
+            // Callers pass the user's own user_id and email; a self-set, unconfirmed email must not create the link (as in persistContact()).
+            if (!empty($item['user_id'])
+                && (!isset($existingSubscribers[$lowEmail]) || (int)$existingSubscribers[$lowEmail]->user_id !== (int)$item['user_id'])
+                && Helper::isUnverifiedEmailLink($item['user_id'], $item['email'])) {
+                unset($item['user_id']);
+            }
+
             if (isset($existingSubscribers[$lowEmail])) {
                 if (!$forceStatusChange && $newStatus && !in_array($newStatus, $strictStatuses)) {
                     $item['status'] = $existingSubscribers[$lowEmail]->status;
@@ -1089,7 +1134,14 @@ class Subscriber extends Model
     protected function persistContact($data, $forceUpdate, $deleteOtherValues, $sync, $existingContact = null)
     {
         $subscriberData = static::explodeFullName($data);
-        $subscriberData = array_filter(Arr::only($subscriberData, $this->getFillable()));
+        $subscriberData = Arr::only($subscriberData, $this->getFillable());
+        // Integrations can supply these plain-text fields without passing through the REST sanitizer.
+        $textFields = Arr::only($subscriberData, [
+            'prefix', 'first_name', 'last_name', 'address_line_1', 'address_line_2',
+            'postal_code', 'city', 'state', 'country', 'phone', 'source'
+        ]);
+        // Clean first, then drop empties: a value that was only markup must not blank a stored field.
+        $subscriberData = array_filter(array_replace($subscriberData, array_map('sanitize_text_field', $textFields)));
         $tags = Arr::get($data, 'tags', []);
         $lists = Arr::get($data, 'lists', []);
         $companies = Arr::get($data, 'companies', []);
@@ -1104,8 +1156,12 @@ class Subscriber extends Model
         }
 
         // Callers derive user_id from the user's email; a self-set, unconfirmed email must not create the link.
+        // The registration's own request still links a contact that no other user holds, so sign-up
+        // automations reach the registrant; the flag hides it from them (Cleanup::isRegisteringInThisRequest()).
         if (!empty($subscriberData['user_id']) && (!$exist || (int)$exist->user_id !== (int)$subscriberData['user_id'])
-            && Helper::isUnverifiedEmailLink($subscriberData['user_id'], $subscriberData['email'])) {
+            && Helper::isUnverifiedEmailLink($subscriberData['user_id'], $subscriberData['email'])
+            && !(\FluentCrm\App\Hooks\Handlers\Cleanup::isRegisteringInThisRequest($subscriberData['user_id'])
+                && (!$exist || !$exist->user_id || !get_user_by('ID', $exist->user_id)))) {
             unset($subscriberData['user_id']);
         }
 
@@ -1225,7 +1281,7 @@ class Subscriber extends Model
             do_action('fluent_crm/contact_updated', $exist, $dirtyFields);
         }
 
-        // Status hooks fire for every real transition; Cleanup@handleUnsubscribe depends on them.
+        // Status hooks fire for every real transition; Cleanup::handleUnsubscribe depends on them.
         if (!$isNew && $oldStatus && $oldStatus != $exist->status) {
             do_action('fluent_crm/subscriber_status_changed', $exist, $oldStatus, $exist->status);
             do_action('fluentcrm_subscriber_status_to_' . $exist->status, $exist, $oldStatus);
@@ -1973,9 +2029,23 @@ class Subscriber extends Model
         }, []);
 
         if (array_key_exists('contactRelations', $filters)) {
-            $query->whereHas('contact_commerce', function ($contactCommerceQuery) use ($filters, $provider) {
+            // The only fc_contact_relations columns the filter UI offers without a bucket of their own.
+            // Keep in step with addAdvancedFilterOptions() in FluentCampaign Pro's commerce and LMS
+            // DeepIntegration classes: a property added there and missing here matches no contacts.
+            $allowedColumns = ['total_order_count', 'total_order_value', 'first_order_date', 'last_order_date'];
+
+            $query->whereHas('contact_commerce', function ($contactCommerceQuery) use ($filters, $provider, $allowedColumns) {
                 foreach ($filters['contactRelations'] as $filter) {
                     $filter = static::filterParser($filter);
+
+                    // The property becomes a column identifier, which the query builder does not
+                    // fully escape (bindParams() turns " into a backtick), so allow only known
+                    // columns. Anything else must match nothing, never widen the audience.
+                    if (!in_array($filter['property'], $allowedColumns, true)) {
+                        $contactCommerceQuery->whereRaw('1 = 0');
+                        continue;
+                    }
+
                     if ($filter['operator'] == 'BETWEEN') {
                         $contactCommerceQuery->whereBetween($filter['property'], $filter['value']);
                     } else {
@@ -2128,7 +2198,24 @@ class Subscriber extends Model
      */
     public function buildGeneralPropertiesFilterQuery($query, $filters)
     {
+        // $filter['property'] is used as a raw column identifier below, so it must be
+        // restricted to real contact columns. The bundled grammar only escapes backticks,
+        // and WPDBConnection::bindParams() rewrites any " to a backtick, so an unchecked
+        // property containing a double quote can break out of the identifier (SQL injection).
+        // Preserve filtering on non-fillable contact columns and the virtual search key.
+        $allowedProperties = array_merge($this->fillable, ['id', 'contact_owner', 'search']);
+
         foreach ($filters as $filter) {
+
+            if (empty($filter['property']) || !in_array($filter['property'], $allowedProperties, true)) {
+                // Unknown property: fail closed so the group matches nothing. Skipping it
+                // instead would silently drop the condition and broaden the audience
+                // (campaign targeting / select-all bulk actions acting on contacts outside
+                // the requested filter). This mirrors the group-level fail-closed guards in
+                // ContactsQuery and the unknown-property guard in applySegmentFilters().
+                $query = $query->whereRaw('1 = 0');
+                continue;
+            }
 
             $operator = $filter['operator'];
             $searchTerm = $filter['value'];

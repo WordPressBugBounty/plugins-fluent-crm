@@ -368,6 +368,11 @@ class CampaignController extends Controller
 
         $updateData = Sanitize::campaign($updateData);
 
+        // scheduled_at is a nullable TIMESTAMP: MySQL stores '' as 0000-00-00, so "no schedule" must be NULL.
+        if (array_key_exists('scheduled_at', $updateData) && !$updateData['scheduled_at']) {
+            $updateData['scheduled_at'] = null;
+        }
+
         $campaign = Campaign::findOrFail($id);
 
         // Drafts only, as in the Web UI: the editor opens drafts and nothing else. A scheduled,
@@ -415,7 +420,7 @@ class CampaignController extends Controller
                 if (($footerDisabled || $campaign->design_template === 'visual_builder') && !Helper::hasComplianceText($campaign->email_body)) {
                     return $this->sendError([
                         'compliance_failed' => true,
-                        'message'           => '##crm.manage_subscription_url## or ##crm.unsubscribe_url## or {{crm_global_email_footer}} string is required for compliance. Please include unsubscription or manage subscription link. <br />Please go to the previous screen and add the unsubscribe link'
+                        'message'           => '##crm.manage_subscription_url##, ##crm.unsubscribe_url##, {{crm.manage_subscription_url}}, {{crm.unsubscribe_url}} or {{crm_global_email_footer}} string is required for compliance. Please include unsubscription or manage subscription link. <br />Please go to the previous screen and add the unsubscribe link'
                     ]);
                 }
                 do_action('fluent_crm/update_campaign_subjects', $data, $campaign);
@@ -1317,9 +1322,9 @@ class CampaignController extends Controller
             $subscriber
         );
 
-        if (Str::contains($emailBody, ['{{crm', '##crm'])) {
+        if (Str::contains($emailBody, ['{{crm', '##crm']) || ShortcodeParser::hasExtendedCrmSmartCode($emailBody)) {
             $emailBody = str_replace(['{{crm_global_email_footer}}', '{{crm_preheader_text}}'], [$emailFooter, $preHeader], $emailBody);
-            if (Str::contains($emailBody, ['##crm.', '{{crm.'])) {
+            if (ShortcodeParser::hasExtendedCrmSmartCode($emailBody)) {
                 /**
                  * Determine the email body content including a specific Smartcode for a subscriber.
                  *

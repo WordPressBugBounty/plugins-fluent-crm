@@ -29,6 +29,8 @@ class AutoSubscribeHandler
         add_action('woocommerce_customer_save_address', array($this, 'syncWooAddressUpdate'), 10, 2);
 
         add_action('wp_login', array($this, 'maybeAddCountryToProfile'), 99, 2);
+
+        add_filter('comment_form_submit_field', array($this, 'addSubscribeCheckbox'), 10, 1);
     }
 
     public function userRegistrationHandler($userId)
@@ -48,7 +50,8 @@ class AutoSubscribeHandler
 
             $user = get_user_by('ID', $userId);
             $contact = Subscriber::where('email', $user->user_email)->first();
-            if ($contact && $contact->user_id != $user->ID) {
+            // An unproven registration is linked, or left unlinked, by Cleanup::flagUnprovenRegistration().
+            if ($contact && $contact->user_id != $user->ID && !Helper::isUnverifiedEmailLink($user->ID, $contact->email)) {
                 fluentCrmDb()->table('fc_subscribers')
                     ->where('id', $contact->id)
                     ->update([
@@ -224,6 +227,7 @@ class AutoSubscribeHandler
 
     public function syncUserUpdate($userId, $oldData, $newData = [])
     {
+        $this->dropUnprovenLinkOnEmailChange($userId, $oldData);
 
         if (is_multisite() && is_network_admin()) {
             return false;
@@ -246,7 +250,8 @@ class AutoSubscribeHandler
             // An unverified address must not pick a contact (Helper::isUserEmailVerified()).
             $oldSubscriber = Subscriber::where('user_id', $userId)->first();
             if (!$oldSubscriber && Helper::isUserEmailVerified($oldData)) {
-                $oldSubscriber = Subscriber::where('email', $oldData->user_email)->first();
+                $oldSubscriber = Subscriber::where('email', $oldData->user_email)
+                    ->availableToWpUser($userId)->first();
             }
 
             // An unconfirmed address must neither adopt a contact nor be written onto one,
@@ -279,9 +284,37 @@ class AutoSubscribeHandler
                 ->update($updateData);
         }
 
-        return fluentCrmDb()->table('fc_subscribers')
-            ->where('email', $user->user_email)
+        return Subscriber::where('email', $user->user_email)
+            ->availableToWpUser($user->ID)
             ->update($updateData);
+    }
+
+    /**
+     * Unlink the contact a user holds only through an email they never proved, when they leave that email.
+     *
+     * An unproven registration links to the contact with its email (Cleanup::flagUnprovenRegistration()).
+     * Without this, moving to another address would keep the link, open the contact to the user, and a
+     * confirmed change would rewrite the contact to the new address. Runs with user syncing on or off,
+     * and before the network-admin return in syncUserUpdate(): a change made there clears the flag as trusted.
+     *
+     * @param int $userId
+     * @param \WP_User $oldData the user before the update
+     */
+    private function dropUnprovenLinkOnEmailChange($userId, $oldData)
+    {
+        $user = get_user_by('ID', $userId);
+        if (!$user || !$oldData || strtolower($user->user_email) === strtolower($oldData->user_email)) {
+            return;
+        }
+
+        if (Helper::isUserEmailVerified($oldData)) {
+            return;
+        }
+
+        fluentCrmDb()->table('fc_subscribers')
+            ->where('user_id', $userId)
+            ->where('email', $oldData->user_email)
+            ->update(['user_id' => null]);
     }
 
     /**
@@ -301,23 +334,22 @@ class AutoSubscribeHandler
         $newSubscriber = Subscriber::where('email', $user->user_email)->first();
 
         if ($newSubscriber) {
-            // A contact already owns the new address: move the WP-user link to it.
-            // $oldSubscriber may not exist.
+            // Claim the destination before releasing the old link. A competing holder stops the move.
+            $destination = Subscriber::where('id', $newSubscriber->id)
+                ->where('email', $user->user_email);
+            $claimed = (clone $destination)->availableToWpUser($user->ID)->update([
+                'user_id'    => $user->ID,
+                'updated_at' => current_time('mysql')
+            ]);
+            if (!$claimed && !$destination->where('user_id', $user->ID)->exists()) {
+                return 0;
+            }
+
             if ($oldSubscriber && $oldSubscriber->id != $newSubscriber->id) {
                 fluentCrmDb()->table('fc_subscribers')
                     ->where('id', $oldSubscriber->id)
-                    ->update([
-                        'user_id' => null
-                    ]);
-            }
-
-            if ($newSubscriber->user_id != $user->ID) {
-                fluentCrmDb()->table('fc_subscribers')
-                    ->where('id', $newSubscriber->id)
-                    ->update([
-                        'user_id'    => $user->ID,
-                        'updated_at' => current_time('mysql')
-                    ]);
+                    ->where('user_id', $user->ID)
+                    ->update(['user_id' => null]);
             }
 
             return null;
@@ -344,12 +376,15 @@ class AutoSubscribeHandler
             $updateData['last_name'] = $user->last_name;
         }
 
-        $updated = fluentCrmDb()->table('fc_subscribers')
-            ->where('id', $oldSubscriber->id)
+        $updated = Subscriber::where('id', $oldSubscriber->id)
+            ->where('email', $oldEmail)
+            ->availableToWpUser($user->ID)
             ->update($updateData);
 
-        // The raw update bypasses model events, so fire the email-changed hook explicitly.
-        do_action('fluent_crm/contact_email_changed', Subscriber::find($oldSubscriber->id), $oldEmail);
+        // The guarded update bypasses model events.
+        if ($updated) {
+            do_action('fluent_crm/contact_email_changed', Subscriber::find($oldSubscriber->id), $oldEmail);
+        }
 
         return $updated;
     }
@@ -384,10 +419,7 @@ class AutoSubscribeHandler
             return false;
         }
 
-        $subscriber = Subscriber::where('user_id', $userId)->first();
-        if (!$subscriber && Helper::isUserEmailVerified($user)) {
-            $subscriber = Subscriber::where('email', $user->user_email)->first();
-        }
+        $subscriber = (new Cleanup())->contactForDeletedUser($userId, $user);
 
         if (!$subscriber) {
             return false;

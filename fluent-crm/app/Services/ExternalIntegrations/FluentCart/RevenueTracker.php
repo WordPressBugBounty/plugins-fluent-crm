@@ -67,12 +67,8 @@ class RevenueTracker
 
     private function getCampaignIdFromCookie()
     {
-        if (empty($_COOKIE['fc_cid'])) {
-            return 0;
-        }
-
-        $cid = (int) $_COOKIE['fc_cid'];
-        if ($cid <= 0) {
+        $cid = fluentCrmGetAttributedCampaignId();
+        if (!$cid) {
             return 0;
         }
 

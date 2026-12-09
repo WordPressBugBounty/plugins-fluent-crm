@@ -86,10 +86,16 @@ class Contacts
         $contact = false;
 
         if (is_string($userIdOrEmail)) {
-            $contact = Subscriber::where('email', $userIdOrEmail)->first();
-            if ($contact && $userIdFallback) {
-                $contact->user_id = $userIdFallback;
-                $contact->save();
+            $query = Subscriber::where('email', $userIdOrEmail);
+            if ($userIdFallback) {
+                $query->availableToWpUser($userIdFallback);
+            }
+            $contact = $query->first();
+            if ($contact && $userIdFallback && (int)$contact->user_id !== (int)$userIdFallback) {
+                Subscriber::where('id', $contact->id)->where('email', $userIdOrEmail)
+                    ->availableToWpUser($userIdFallback)->update(['user_id' => $userIdFallback]);
+                $contact = Subscriber::where('id', $contact->id)->where('email', $userIdOrEmail)
+                    ->where('user_id', $userIdFallback)->first();
             }
         }
 
@@ -167,9 +173,27 @@ class Contacts
         $userId = get_current_user_id();
         if ($userId) {
             $user = get_user_by('ID', $userId);
+            // User meta is already cached for the logged-in user, so a user with no flag pays nothing more here.
+            $isFlagged = (bool)get_user_meta($user->ID, '_fcrm_unverified_email', true);
+
+            // The email-click cookie of the contact with the user's own email proves a flagged address.
+            if ($isFlagged && !empty($_COOKIE['fc_hash_secure']) && !Helper::isUserEmailVerified($user) && Helper::hasSecureCookieForEmail($user->user_email)) {
+                (new \FluentCrm\App\Hooks\Handlers\Cleanup())->clearUnverifiedEmail($user);
+                // A failed contact sync puts the flag back.
+                $isFlagged = (bool)get_user_meta($user->ID, '_fcrm_unverified_email', true);
+                if (!$isFlagged) {
+                    \FluentCrm\App\Hooks\Handlers\Cleanup::announceUserEmailVerified($user->ID, $user->user_email, 'email_cookie');
+                }
+            }
+
             $currentContact = $this->instance->where('user_id', $user->ID)->first();
+            // A link that rests on an unproven email serves automations only; the user cannot read through it.
+            if ($isFlagged && $currentContact && Helper::isUnverifiedEmailLink($user->ID, $currentContact->email)) {
+                $currentContact = null;
+            }
             if (!$currentContact && Helper::isUserEmailVerified($user)) {
-                $currentContact = $this->instance->where('email', $user->user_email)->first();
+                $currentContact = $this->instance->where('email', $user->user_email)
+                    ->availableToWpUser($user->ID)->first();
             }
         }
 

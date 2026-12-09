@@ -1,4 +1,6 @@
 <?php
+
+defined('ABSPATH') || exit;
 /*
  * Shared confirmation page markup, also used by the double opt-in page preview.
  *

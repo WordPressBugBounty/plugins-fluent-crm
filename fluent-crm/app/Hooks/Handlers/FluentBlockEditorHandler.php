@@ -367,6 +367,9 @@ class FluentBlockEditorHandler
             if (!$record) {
                 return new \WP_Error('not_found', __('Entity not found', 'fluent-crm'), ['status' => 404]);
             }
+            if ($blockType === 'campaign' && $record->status !== 'draft') {
+                return new \WP_Error('campaign_not_editable', __('Only draft campaigns can be edited. Unschedule a scheduled campaign first.', 'fluent-crm'), ['status' => 422]);
+            }
             // Conflict detection (always compare with model's updated_at mapping)
             if (!empty($prevUpdatedAt) && isset($record->updated_at) && $prevUpdatedAt && $prevUpdatedAt !== $record->updated_at) {
                 return new \WP_REST_Response([
@@ -410,7 +413,14 @@ class FluentBlockEditorHandler
             }
             if ($dirty) {
                 try {
-                    $record->save();
+                    if ($blockType === 'campaign') {
+                        if (!$record->saveDraftChanges()) {
+                            return new \WP_Error('campaign_conflict', __('The item was modified elsewhere.', 'fluent-crm'), ['status' => 409]);
+                        }
+                        $record = Campaign::find($entityId);
+                    } else {
+                        $record->save();
+                    }
                 } catch (\Exception $e) {
                     return new \WP_Error('update_failed', $e->getMessage(), ['status' => 500]);
                 }
@@ -1427,6 +1437,8 @@ class FluentBlockEditorHandler
             $editor_deps[] = 'wp-reusable-blocks';
         }
         wp_enqueue_script('fcrm_editor_custom', FLUENTCRM_PLUGIN_URL . 'assets/guten-editor/index.js', $editor_deps, $editor_version, true);
+        // Without this the editor's __() calls never receive the language pack's JSON translations.
+        wp_set_script_translations('fcrm_editor_custom', 'fluent-crm');
 
         $availableDesigns = Helper::getEmailDesignTemplates();
         $availableDesigns = array_filter($availableDesigns, function ($design) {
@@ -2068,6 +2080,9 @@ class FluentBlockEditorHandler
 
     protected function renderPage()
     {
+        // This page exits before admin_init priority 10, where WordPress would send these headers.
+        send_frame_options_header();
+
         add_action('fluent_crm/new_block_editor_footer', function () {
             wp_underscore_playlist_templates();
             if (function_exists('wp_script_modules') && method_exists(wp_script_modules(), 'print_import_map')) {
@@ -2329,7 +2344,10 @@ class FluentBlockEditorHandler
      */
     private static function getRequiredCapability($blockType)
     {
-        if (in_array($blockType, ['campaign', 'email_body_in_funnel', 'recurring_campaign', 'recurring_mail', 'sequence_mail'], true)) {
+        if ($blockType === 'email_body_in_funnel') {
+            return 'fcrm_write_funnels';
+        }
+        if (in_array($blockType, ['campaign', 'recurring_campaign', 'recurring_mail', 'sequence_mail'], true)) {
             return 'fcrm_manage_emails';
         }
         if ($blockType === 'template') {

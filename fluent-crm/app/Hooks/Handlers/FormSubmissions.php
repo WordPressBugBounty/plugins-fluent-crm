@@ -220,12 +220,28 @@ class FormSubmissions
      */
     private function escapeForFormHtml($value)
     {
-        if (!is_scalar($value) || preg_match('/^\s*(javascript|vbscript|data)\s*:/i', (string)$value)) {
+        if (!is_scalar($value) || $this->isScriptUrl((string)$value)) {
             return '';
         }
 
         // Braces are encoded so Fluent Forms does not parse a contact value as another smartcode.
         return str_replace(['"', '<', '>', '{', '}'], ['&quot;', '&lt;', '&gt;', '&#123;', '&#125;'], (string)$value);
+    }
+
+    /**
+     * Whether a value would run as a script URL once a browser reads it from an href.
+     *
+     * The browser decodes character references in the attribute (with or without the trailing ';')
+     * and drops tabs, newlines and leading control characters, so jav&#x61;script: and
+     * java&Tab;script: are javascript: URLs. Normalize the same way before checking the scheme.
+     */
+    private function isScriptUrl($value)
+    {
+        $value = preg_replace(['/(&#x[0-9a-f]+)(?![0-9a-f;])/i', '/(&#[0-9]+)(?![0-9;])/'], '$1;', $value);
+        $value = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $value = preg_replace('/[\x00-\x20]+/', '', $value);
+
+        return (bool)preg_match('/^(javascript|vbscript|data):/i', $value);
     }
 
     private function resolveContactValue($providedKey)

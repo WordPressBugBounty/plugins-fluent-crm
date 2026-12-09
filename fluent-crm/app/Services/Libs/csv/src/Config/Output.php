@@ -70,7 +70,10 @@ trait Output
     public function setEncodingFrom($str)
     {
         $str = str_replace('_', '-', $str);
-        $str = filter_var($str, FILTER_SANITIZE_STRING, ['flags' => FILTER_FLAG_STRIP_LOW | FILTER_FLAG_STRIP_HIGH]);
+        // Replaces FILTER_SANITIZE_STRING with FILTER_FLAG_STRIP_LOW | FILTER_FLAG_STRIP_HIGH (deprecated in PHP 8.1).
+        $str = preg_replace('/[\x00-\x1F\x7F-\xFF]/', '', (string) $str);
+        $str = str_replace(['"', "'"], ['&#34;', '&#39;'], $str);
+        $str = strip_tags($str);
         if (empty($str)) {
             throw new InvalidArgumentException('you should use a valid charset');
         }
@@ -156,7 +159,11 @@ trait Output
     public function output($filename = null)
     {
         if (!is_null($filename)) {
-            $filename = filter_var($filename, FILTER_SANITIZE_STRING, FILTER_FLAG_STRIP_LOW);
+            // Replaces FILTER_SANITIZE_STRING + FILTER_FLAG_STRIP_LOW (deprecated in PHP 8.1).
+            // One difference: strip_tags() keeps a "<" followed by a space, the old filter cut from there.
+            $filename = preg_replace('/[\x00-\x1F]/', '', (string) $filename);
+            $filename = str_replace(['"', "'"], ['&#34;', '&#39;'], $filename);
+            $filename = strip_tags($filename);
             header('Content-Type: application/octet-stream');
             header('Content-Transfer-Encoding: binary');
             header("Content-Disposition: attachment; filename=\"$filename\"");

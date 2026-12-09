@@ -140,16 +140,6 @@ function fluentCrmGetTimezoneString()
 /*
  * Internal Function For debugging only
  */
-function fluentCrmMaybeRegisterQueryLoggerIfAvailable($app)
-{
-    if (fluentCrmQueryLoggingEnabled()) {
-        $app->addAction('init', ['WpQueryLogger', 'init']);
-    }
-}
-
-/*
- * Internal Function For debugging only
- */
 function fluentCrmQueryLoggingEnabled()
 {
     if (file_exists(__DIR__ . '/../Hooks/Handlers/WpQueryLogger.php')) {
@@ -1890,4 +1880,25 @@ function fluentCrmEmailSendableStatuses()
         'subscribed',
         'transactional'
     ]);
+}
+
+/**
+ * Campaign ID from the fc_cid cookie, or 0 unless the fc_cid_proof cookie set by a verified
+ * tracked click (RedirectionHandler::setCampaignAttributionCookies()) signs that ID and has
+ * not expired. Revenue attribution must read the cookie through this, never directly.
+ *
+ * @return int
+ */
+function fluentCrmGetAttributedCampaignId()
+{
+    $cid = isset($_COOKIE['fc_cid']) && is_scalar($_COOKIE['fc_cid']) ? (int)$_COOKIE['fc_cid'] : 0;
+    $proof = isset($_COOKIE['fc_cid_proof']) && is_string($_COOKIE['fc_cid_proof']) ? $_COOKIE['fc_cid_proof'] : '';
+    $parts = explode('.', $proof, 2);
+    if ($cid <= 0 || count($parts) !== 2 || !ctype_digit($parts[0]) || (int)$parts[0] <= time()) {
+        return 0;
+    }
+
+    $signature = wp_hash('fluentcrm-attribution|' . $cid . '|' . $parts[0], 'auth');
+
+    return hash_equals($signature, $parts[1]) ? $cid : 0;
 }

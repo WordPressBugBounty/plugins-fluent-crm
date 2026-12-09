@@ -1191,6 +1191,12 @@ class Commands
 
             $user = get_user_by('email', $subscriber->email);
 
+            // A user who has not proved the email does not own it: no new link to them.
+            if ($user && (int)$subscriber->user_id !== (int)$user->ID
+                && !(strtolower($user->user_email) === strtolower($subscriber->email) && Helper::isUserEmailVerified($user))) {
+                continue;
+            }
+
             if (!$subscriber->user_id && !$user) {
                 continue;
             }

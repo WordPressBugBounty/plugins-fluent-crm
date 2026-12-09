@@ -32,6 +32,42 @@ use FluentCrm\App\Models\Meta;
 class Cleanup
 {
     /**
+     * Register the cleanup hooks.
+     *
+     * Called once from app/Hooks/actions.php. Hooks that share a name and a
+     * priority run in the order they are added here.
+     */
+    public function register()
+    {
+        add_action('fluentcrm_after_subscribers_deleted', [$this, 'deleteSubscribersAssets'], 10, 1);
+        add_action('fluent_crm/campaign_deleted', [$this, 'deleteCampaignAssets'], 10, 1);
+        add_action('fluent_crm/list_deleted', [$this, 'deleteListAssets'], 10, 1);
+        add_action('fluent_crm/tag_deleted', [$this, 'deleteTagAssets'], 10, 1);
+        add_action('fluent_crm/campaign_archived', [$this, 'archiveCampaignAssets'], 10, 1);
+        add_action('fluent_crm/sync_subscriber_delete_setting', [$this, 'SyncSubscriberDeleteSettings'], 10, 2);
+
+        add_action('fluentcrm_subscriber_status_to_unsubscribed', [$this, 'handleUnsubscribe']);
+        add_action('fluentcrm_subscriber_status_to_bounced', [$this, 'handleUnsubscribe']);
+        add_action('fluentcrm_subscriber_status_to_complained', [$this, 'handleUnsubscribe']);
+        add_action('fluentcrm_subscriber_status_to_spammed', [$this, 'handleUnsubscribe']);
+
+        add_action('fluent_crm/contact_email_changed', [$this, 'handleContactEmailChanged']);
+        add_action('fluent_crm/subscriber_confirmed_via_double_optin', [$this, 'resetSoftBounceCount']);
+        add_action('fluentcrm_subscriber_status_to_subscribed', [$this, 'resetSoftBounceCount'], 10, 1);
+        add_action('delete_user', [$this, 'handleUserDelete'], 10, 3);
+        add_action('fluent_crm/company_deleted', [$this, 'handleCompanyDelete'], 10, 1);
+        add_action('after_password_reset', [$this, 'handleUserPasswordChanged'], 10, 1);
+        add_action('after_password_reset', [$this, 'clearUnverifiedEmail'], 5, 1);
+        add_action('profile_update', [$this, 'flagUnverifiedEmailChange'], 20, 2);
+        add_action('user_register', [$this, 'flagUnprovenRegistration'], 1, 1);
+        add_action('woocommerce_customer_reset_password', [$this, 'clearUnverifiedEmail'], 5, 1);
+        add_action('fluent_auth/email_verified', [$this, 'clearUnverifiedEmail'], 10, 1);
+        add_action('fluent/user_email_verified', [$this, 'handleUserEmailVerified'], 10, 1);
+
+        add_filter('wp_privacy_personal_data_exporters', [$this, 'attachCrmExporter']);
+    }
+
+    /**
      * Cleanup related data of a subscriber.
      *
      * @param array $subscriberIds
@@ -153,6 +189,12 @@ class Cleanup
                 'email_address' => $subscriber->email
             ]);
 
+        // The secure hash is what an fc_hash_secure cookie and a double opt-in link carry. Both were
+        // issued for the old address, so they must not stand for the new one. A new hash is made on demand.
+        SubscriberMeta::where('subscriber_id', $subscriber->id)
+            ->where('key', '_secure_hash')
+            ->delete();
+
         // Soft-bounce strikes belong to the old address.
         $this->resetSoftBounceCount($subscriber);
     }
@@ -183,11 +225,7 @@ class Cleanup
             return false;
         }
 
-        $subscriber = Subscriber::where('user_id', $userId)->first();
-
-        if (!$subscriber && Helper::isUserEmailVerified($deletedUser)) {
-            $subscriber = Subscriber::where('email', $deletedUser->user_email)->first();
-        }
+        $subscriber = $this->contactForDeletedUser($userId, $deletedUser);
 
         if (!$subscriber) {
             return false;
@@ -197,6 +235,39 @@ class Cleanup
         Helper::deleteContacts([$subscriber->id]);
 
         return true;
+    }
+
+    /**
+     * The contact that goes with a WordPress user who is being deleted, or null.
+     *
+     * Someone else who may delete the user (an admin removing a spam account) acts on the email
+     * they see: the contact with that email, whoever it is linked to. An account that deletes
+     * itself, or code with no such person, gets its linked contact or a proven email match; a
+     * contact it holds only through an unproven email is kept and unlinked.
+     *
+     * @param int $userId
+     * @param \WP_User $user
+     * @return \FluentCrm\App\Models\Subscriber|null
+     */
+    public function contactForDeletedUser($userId, $user)
+    {
+        $actorId = get_current_user_id();
+        if ($actorId && $actorId !== (int)$userId && current_user_can('delete_user', $userId)) {
+            return $user && !empty($user->user_email) ? Subscriber::where('email', $user->user_email)->first() : null;
+        }
+
+        $subscriber = Subscriber::where('user_id', $userId)->first();
+
+        if ($subscriber && Helper::isUnverifiedEmailLink($userId, $subscriber->email)) {
+            Subscriber::where('id', $subscriber->id)->update(['user_id' => null]);
+            return null;
+        }
+
+        if (!$subscriber && Helper::isUserEmailVerified($user)) {
+            $subscriber = Subscriber::where('email', $user->user_email)->first();
+        }
+
+        return $subscriber ?: null;
     }
 
     public function attachCrmExporter($exporters)
@@ -301,11 +372,63 @@ class Cleanup
     }
 
     /**
+     * IDs of the users whose unproven registration this request flagged, as keys.
+     *
+     * @var array
+     */
+    protected static $registeringInRequest = [];
+
+    /**
+     * Whether this request is the one that registered the user without proof of their email.
+     *
+     * A contact this request saves for them holds only what the registrant sent, so it may be linked;
+     * the flag still hides it from them (Contacts::getCurrentContact()).
+     *
+     * @param int $userId
+     * @return bool
+     */
+    public static function isRegisteringInThisRequest($userId)
+    {
+        return isset(static::$registeringInRequest[(int)$userId]);
+    }
+
+    /**
+     * Flag the email of every self-registration that nothing has proved (Helper::isRegistrationEmailProven()).
+     *
+     * Whether the registrant owns the email does not depend on a contact holding it yet: a contact
+     * made for that email in a later request, such as at checkout, must not be linked to them either.
+     * While flagged, the user cannot read a contact through that email (Contacts::getCurrentContact()),
+     * a later request's new contact is created unlinked (Subscriber::updateOrCreate()), the contact's
+     * name is not copied to their profile, and an email change drops the link. A contact that already
+     * holds the email, and one this request saves, such as by sign-up automations, is still linked
+     * (self::isRegisteringInThisRequest()), so automations and integrations reach the new user.
+     * Runs first on user_register, before automations save the contact with this user's ID.
+     *
+     * @param int $userId
+     */
+    public function flagUnprovenRegistration($userId)
+    {
+        $user = get_user_by('ID', $userId);
+        if (!$user || !$user->user_email || Helper::isRegistrationEmailProven($user)) {
+            return;
+        }
+
+        update_user_meta($userId, '_fcrm_unverified_email', $user->user_email);
+        static::$registeringInRequest[(int)$userId] = true;
+
+        // Compare ownership at write time so a concurrent link to an existing user survives.
+        Subscriber::where('email', $user->user_email)
+            ->availableToWpUser($userId)
+            ->toBase()->update(['user_id' => $userId]);
+    }
+
+    /**
      * A password reset link reached the user's address, which proves they own it.
      *
-     * When the address was a flagged self-change, also runs the contact sync that
-     * AutoSubscribeHandler::syncUserUpdate() skipped. The flag is the only record that this sync is
-     * pending, so a failed sync puts it back for the next reset to retry. The sync runs in one
+     * When the current address was flagged, also links the contact left unlinked while it was flagged
+     * and, for a flagged self-change, runs the contact sync that AutoSubscribeHandler::syncUserUpdate()
+     * skipped. The flag is the only record that this sync is pending, so a failed sync puts it back for
+     * the next reset to retry. The sync runs in one
      * transaction: a retry only repeats the whole sync, including the email-changed hook that moves
      * queued emails, when no part of a failed attempt was kept.
      *
@@ -320,13 +443,21 @@ class Cleanup
         $flagged = get_user_meta($user->ID, '_fcrm_unverified_email', true);
         delete_user_meta($user->ID, '_fcrm_unverified_email');
 
-        // Only a pending self-change has a skipped sync to replay; a plain reset changes no contact.
+        // Only a flag on the current email has a contact to link or a skipped sync to replay; a plain reset changes no contact.
         if (!$flagged || strtolower($flagged) !== strtolower($user->user_email)) {
             return;
         }
 
         try {
             fluentCrmDb()->beginTransaction();
+
+            // A contact made for the email while it was flagged was left unlinked: the proven owner takes it,
+            // unless another user holds it or this user already has a contact. This runs with user syncing off too.
+            if (!Subscriber::where('user_id', $user->ID)->exists()) {
+                Subscriber::where('email', $user->user_email)
+                    ->availableToWpUser($user->ID)->update(['user_id' => $user->ID]);
+            }
+
             (new AutoSubscribeHandler())->syncProvenEmailChange($user);
             fluentCrmDb()->commit();
         } catch (\Throwable $e) {
@@ -340,8 +471,9 @@ class Cleanup
     /**
      * A logged-in user who clicks a tracked link from an email sent to their flagged address owns that inbox.
      *
-     * Called by RedirectionHandler::trackUrlClick() only after the per-email token is verified. Clears the flag and
-     * links the clicked contact, unless it belongs to another user or this user already has a contact.
+     * Called by RedirectionHandler::trackUrlClick() only after the per-email token is verified. Clears the flag,
+     * links the clicked contact unless it belongs to another user or this user already has a contact, and
+     * tells the other Fluent plugins. A user with no flag here stops at the first check.
      *
      * @param \FluentCrm\App\Models\CampaignEmail $campaignEmail
      */
@@ -367,16 +499,79 @@ class Cleanup
             && strtolower($unverified) === strtolower($contact->email)) {
             delete_user_meta($userId, '_fcrm_unverified_email');
 
-            if (!$contact->user_id && !Subscriber::where('user_id', $userId)->exists()) {
-                Subscriber::where('id', $contact->id)->update(['user_id' => $userId]);
+            if (!Subscriber::where('user_id', $userId)->exists()) {
+                Subscriber::where('id', $contact->id)->where('email', $user->user_email)
+                    ->availableToWpUser($userId)->update(['user_id' => $userId]);
             }
+
+            self::announceUserEmailVerified($userId, $user->user_email, 'email_click');
         }
+    }
+
+    /**
+     * Tell the other Fluent plugins that this user proved they own their account email.
+     *
+     * Each plugin keeps its own "unverified" flag and clears it in its own listener. Fire this only
+     * where the person showed something sent to that exact address, and never from a listener of it.
+     * The payload is one array, so a plugin can add a key later without breaking a listener.
+     *
+     * @param int $userId
+     * @param string $email The proven address, the user's account email.
+     * @param string $method How it was proven, such as 'email_click'.
+     */
+    public static function announceUserEmailVerified($userId, $email, $method)
+    {
+        /**
+         * A Fluent plugin proved that a WordPress user owns their account email.
+         *
+         * @param array $data {
+         *     @type int    $user_id
+         *     @type string $email  The proven address.
+         *     @type string $source Slug of the plugin that proved it.
+         *     @type string $method How it was proven.
+         * }
+         * @since 3.3.6
+         */
+        try {
+            do_action('fluent/user_email_verified', [
+                'user_id' => (int)$userId,
+                'email'   => $email,
+                'source'  => 'fluent-crm',
+                'method'  => $method
+            ]);
+        } catch (\Throwable $e) {
+            // The proof is already recorded here; another plugin's listener must not break the click or the page.
+        }
+    }
+
+    /**
+     * Another Fluent plugin proved a user's email (fluent/user_email_verified): clear our flag for it.
+     *
+     * A proof of one address does not clear a flag on another, so the email must be the user's current one.
+     *
+     * @param array $data ['user_id' => int, 'email' => string, 'source' => string, 'method' => string]
+     */
+    public function handleUserEmailVerified($data)
+    {
+        // Our own announcement: the proof point that fired it has already cleared the flag.
+        if (is_array($data) && isset($data['source']) && $data['source'] === 'fluent-crm') {
+            return;
+        }
+
+        $userId = is_array($data) && isset($data['user_id']) ? (int)$data['user_id'] : 0;
+        $email = is_array($data) && isset($data['email']) ? $data['email'] : '';
+        $user = $userId ? get_userdata($userId) : false;
+        if (!$user || !is_string($email) || strtolower($user->user_email) !== strtolower($email)) {
+            return;
+        }
+
+        $this->clearUnverifiedEmail($user);
     }
 
     public function handleUserPasswordChanged($user)
     {
         $contact = Helper::isUserEmailVerified($user)
-            ? Subscriber::where('email', $user->user_email)->first()
+            ? Subscriber::where('email', $user->user_email)->availableToWpUser($user->ID)->first()
             : Subscriber::where('user_id', $user->ID)->first();
 
         if (!$contact) {

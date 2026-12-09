@@ -15,6 +15,15 @@ use FluentCrm\App\Models\CustomContactField as CustomFields;
  */
 class PrefFormHandler
 {
+    /**
+     * Register the account form AJAX endpoint.
+     */
+    public function register()
+    {
+        add_action('wp_ajax_fluent_crm_account_form', [$this, 'handleAjax']);
+        add_action('wp_ajax_nopriv_fluent_crm_account_form', [$this, 'handleAjax']);
+    }
+
     public function handleShortCode($atts, $noContactContent = '')
     {
 
@@ -70,7 +79,7 @@ class PrefFormHandler
         $labels = apply_filters('fluent_crm/pref_labels', [
             'first_name'      => __('First name', 'fluent-crm'),
             'last_name'       => __('Last name', 'fluent-crm'),
-            'prefix'          => __('Title', 'fluent-crm'),
+            'prefix'          => static::prefixLabel(),
             'email'           => __('Email', 'fluent-crm'),
             'phone'           => __('Phone/Mobile', 'fluent-crm'),
             'dob'             => __('Date of Birth', 'fluent-crm'),
@@ -409,6 +418,19 @@ class PrefFormHandler
             'message' => __('Your information has been updated', 'fluent-crm'),
             'data'    => $validData
         ], 200);
+    }
+
+    /**
+     * Label for the name prefix field. Uses the "Name prefix" context when the catalog has it and
+     * falls back to the generic "Title", which older catalogs already translate.
+     *
+     * @return string
+     */
+    private static function prefixLabel()
+    {
+        $label = _x('Title', 'Name prefix', 'fluent-crm');
+
+        return $label === 'Title' ? __('Title', 'fluent-crm') : $label;
     }
 
     private function getFormFields($settings, $subscriber, $labels, $inputOnly = false)

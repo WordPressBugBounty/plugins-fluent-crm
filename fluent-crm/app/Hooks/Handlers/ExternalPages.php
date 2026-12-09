@@ -16,9 +16,9 @@ use FluentCrm\App\Services\BlockParserHelper;
 use FluentCrm\App\Services\Helper;
 use FluentCrm\App\Services\Libs\Mailer\Mailer;
 use FluentCrm\App\Services\Libs\Parser\Parser;
+use FluentCrm\App\Services\Libs\Parser\ShortcodeParser;
 use FluentCrm\App\Services\Sanitize;
 use FluentCrm\Framework\Support\Arr;
-use FluentCrm\Framework\Support\Str;
 
 
 /**
@@ -32,6 +32,29 @@ use FluentCrm\Framework\Support\Str;
  */
 class ExternalPages
 {
+    /**
+     * Register the public page router and the unsubscribe, preference and background-process AJAX endpoints.
+     */
+    public function register()
+    {
+        add_action('init', [$this, 'route'], 99);
+
+        add_action('wp_ajax_fluentcrm_unsubscribe_ajax', [$this, 'handleUnsubscribe']);
+        add_action('wp_ajax_nopriv_fluentcrm_unsubscribe_ajax', [$this, 'handleUnsubscribe']);
+
+        add_action('wp_ajax_fluentcrm_request_unsubscribe_ajax', [$this, 'handleUnsubscribeRequestAjax']);
+        add_action('wp_ajax_nopriv_fluentcrm_request_unsubscribe_ajax', [$this, 'handleUnsubscribeRequestAjax']);
+
+        add_action('wp_ajax_fluentcrm_manage_preferences_ajax', [$this, 'handleManageSubPref']);
+        add_action('wp_ajax_nopriv_fluentcrm_manage_preferences_ajax', [$this, 'handleManageSubPref']);
+
+        add_action('wp_ajax_fluentcrm_request_manage_subscription_ajax', [$this, 'handleManageSubRequestAjax']);
+        add_action('wp_ajax_nopriv_fluentcrm_request_manage_subscription_ajax', [$this, 'handleManageSubRequestAjax']);
+
+        add_action('wp_ajax_fluentcrm_callback_for_background', [$this, 'handleBackgroundProcessCallback']);
+        add_action('wp_ajax_nopriv_fluentcrm_callback_for_background', [$this, 'handleBackgroundProcessCallback']);
+    }
+
     protected $request = null;
 
     protected $validRoutes = [
@@ -43,6 +66,7 @@ class ExternalPages
         'contact'             => 'handleContactWebhook', // POST ?fluentcrm=1&route=contact&hash=khkhjkhjkhjkhkhkh
         'bnu'                 => 'handleBenchmarkUrl', // GET ?fluentcrm=1&route=bnu&aid=${sequence_id}
         'smart_url'           => 'SmartUrlHandler',
+        'action_link'         => 'handleActionLink', // POST from the hand-off page of a Smart Link or Link Click goal email link
         'webhook'             => 'handleGeneralWebhook', // ?fluentcrm=1&route=webhook&handler=handler_name
         'email_preview'       => 'handlePreviewEmail',
         'general'             => 'handleGeneralRequest'
@@ -1020,10 +1044,11 @@ class ExternalPages
                  *
                  */
                 $url = apply_filters('fluent_crm/parse_campaign_email_text', $url, $subscriber);
-                if ($url) {
-                    $url = trim($url);
-                    $url = str_replace(['&amp;', '+'], ['&', '%2B'], $url);
-                    wp_redirect($url, 307);
+                $url = wp_sanitize_redirect(str_replace('&amp;', '&', trim((string)$url)));
+                // Validate explicit schemes without converting a relative path to a hostname.
+                $hasScheme = preg_match('/^[a-z][a-z0-9+.-]*:/i', $url, $scheme);
+                if ($url && (!$hasScheme || in_array(strtolower($scheme[0]), ['http:', 'https:'], true))) {
+                    wp_redirect(str_replace('+', '%2B', $url), 307);
                     exit();
                 }
             }
@@ -1265,6 +1290,11 @@ class ExternalPages
 
     public function handleBenchmarkUrl()
     {
+        // A HEAD request only checks the link; it never completes the goal.
+        if (RedirectionHandler::isHeadRequest()) {
+            return;
+        }
+
         $benchmarkActionId = intval(Arr::get($_REQUEST, 'aid'));
         if (!$benchmarkActionId) {
             return;
@@ -1496,8 +1526,22 @@ class ExternalPages
         ], 200);
     }
 
+    /**
+     * Applies a Smart Link or Link Click goal action after the hand-off page posts back.
+     * See \FluentCrm\App\Services\ActionLinkGuard.
+     */
+    public function handleActionLink()
+    {
+        \FluentCrm\App\Services\ActionLinkGuard::confirm();
+    }
+
     public function SmartUrlHandler()
     {
+        // A HEAD request only checks the link; it never runs the Smart Link's actions.
+        if (RedirectionHandler::isHeadRequest()) {
+            return;
+        }
+
         if (isset($_REQUEST['slug'])) {
             do_action('fluentcrm_smartlink_clicked', sanitize_text_field($_REQUEST['slug']));
         }
@@ -1832,7 +1876,7 @@ class ExternalPages
         ], Helper::getSiteUrl('/'));
         $content = str_replace(['##web_preview_url##', '{{crm_global_email_footer}}', '{{crm_preheader_text}}'], [$preViewUrl, $footerText, $preHeader], $content);
 
-        if (Str::contains($content, ['##crm.', '{{crm.'])) {
+        if (ShortcodeParser::hasExtendedCrmSmartCode($content)) {
             /**
              * Determine the Smartcode text content before it is parsed in FluentCRM.
              *

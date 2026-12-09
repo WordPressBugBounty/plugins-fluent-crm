@@ -332,8 +332,20 @@ class SubscriberController extends Controller
                 'message' => __('Please select contacts first', 'fluent-crm')
             ], 422);
         }
-        $attachments = $this->attachments($model, 'attach');
-        $detachments = $this->attachments($model, 'detach');
+
+        // find_by is used as a column identifier when resolving the attach/detach segments.
+        // Restrict it to known lookup columns and reject anything else BEFORE touching any
+        // contact: silently coercing an unsupported field (e.g. find_by=description) to
+        // 'slug' could resolve a value to a different tag/list and attach or detach that.
+        $findBy = sanitize_text_field($this->request->get('find_by', 'slug'));
+        if (!in_array($findBy, ['id', 'slug', 'title'], true)) {
+            return $this->sendError([
+                'message' => __('Invalid lookup field.', 'fluent-crm')
+            ], 422);
+        }
+
+        $attachments = $this->attachments($model, 'attach', $findBy);
+        $detachments = $this->attachments($model, 'detach', $findBy);
 
         $type = $this->request->get('type');
 
@@ -525,6 +537,16 @@ class SubscriberController extends Controller
 
         if (isset($data['email'])) {
             $user = get_user_by('email', $data['email']);
+            $emailHeldByOtherUser = false;
+
+            // An email the user has not proved does not create a link; an existing link is kept, as in persistContact().
+            if ($user && (int)$subscriber->user_id !== (int)$user->ID
+                && !(strtolower($user->user_email) === strtolower($data['email']) && Helper::isUserEmailVerified($user))) {
+                $user = false;
+                // Another user holds the email, so the stored link must not follow the contact to it.
+                $emailHeldByOtherUser = true;
+            }
+
             /**
              * Determine whether to update the WordPress user email on change.
              *
@@ -535,7 +557,7 @@ class SubscriberController extends Controller
              * @since 2.9.25
              *
              */
-            if (!$user && apply_filters('fluentcrm_update_wp_user_email_on_change', false)) {
+            if (!$user && !$emailHeldByOtherUser && apply_filters('fluentcrm_update_wp_user_email_on_change', false)) {
                 // Use the stored link, never request input.
                 $user = get_user_by('ID', $subscriber->user_id);
             }
@@ -671,10 +693,9 @@ class SubscriberController extends Controller
      * @param string $type
      * @return array
      */
-    private function attachments($model, $type = 'attach')
+    private function attachments($model, $type = 'attach', $findBy = 'slug')
     {
         $attachments = $this->request->get($type, []);
-        $findBy = sanitize_text_field($this->request->get('find_by', 'slug'));
 
         if ($attachments) {
             $items = $model::select('id')->whereIn($findBy, $attachments)->get();

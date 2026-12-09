@@ -164,7 +164,7 @@ class CreateCouponAction extends BaseAction
     {
         try {
             return (string) \FluentCart\App\Helpers\Helper::shopConfig('currency_sign');
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) { // \Error when FluentCart is not loaded
             return '';
         }
     }

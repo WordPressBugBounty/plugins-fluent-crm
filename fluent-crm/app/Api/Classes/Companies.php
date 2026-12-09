@@ -52,6 +52,11 @@ class Companies
     {
         $exist = null;
 
+        // date_of_start is a nullable DATE column: MySQL stores '' as 0000-00-00, so "no date" must be NULL.
+        if (array_key_exists('date_of_start', $data) && !$data['date_of_start']) {
+            $data['date_of_start'] = null;
+        }
+
         if (!empty($data['id'])) {
             $exist = Company::where('id', $data['id'])->first();
         } else {

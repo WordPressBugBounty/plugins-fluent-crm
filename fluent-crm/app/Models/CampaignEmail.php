@@ -4,6 +4,7 @@ namespace FluentCrm\App\Models;
 
 use FluentCrm\App\Services\BlockParser;
 use FluentCrm\App\Services\Helper;
+use FluentCrm\App\Services\Libs\Parser\ShortcodeParser;
 use FluentCrm\Framework\Support\Arr;
 use FluentCrm\Framework\Support\Str;
 use FluentCrm\Framework\Validator\ValidationException;
@@ -465,7 +466,15 @@ class CampaignEmail extends Model
         );
 
 
-        if (Str::contains($email_body, ['##crm.', '{{crm.'])) {
+        // Insert the footer and pre-header first so smartcodes inside them reach the parse below, as in getEmailBody().
+        $preViewUrl = add_query_arg([
+            FLUENTCRM_EXTERNAL_URL_PARAM => 1,
+            'route'                      => 'email_preview',
+            '_e_hash'                    => $this->email_hash
+        ], Helper::getSiteUrl('/'));
+        $email_body = str_replace(['##web_preview_url##', '{{crm_global_email_footer}}', '{{crm_preheader_text}}'], [$preViewUrl, $footerText, $preHeader], $email_body);
+
+        if (ShortcodeParser::hasExtendedCrmSmartCode($email_body)) {
             /**
              * Filter the email body content for a campaign email and parse SmartCodes.
              *
@@ -478,14 +487,6 @@ class CampaignEmail extends Model
              */
             $email_body = apply_filters('fluent_crm/parse_extended_crm_text', $email_body, $subscriber);
         }
-
-        $preViewUrl = add_query_arg([
-            FLUENTCRM_EXTERNAL_URL_PARAM => 1,
-            'route'                      => 'email_preview',
-            '_e_hash'                    => $this->email_hash
-        ], Helper::getSiteUrl('/'));
-        $email_body = str_replace(['##web_preview_url##', '{{crm_global_email_footer}}', '{{crm_preheader_text}}'], [$preViewUrl, $footerText, $preHeader], $email_body);
-
 
         $email_body = str_replace(['https://fonts.googleapis.com/css2', 'https://fonts.googleapis.com/css'], 'https://fonts.bunny.net/css', $email_body);
 
@@ -689,7 +690,8 @@ class CampaignEmail extends Model
         ], Helper::getSiteUrl('/'));
         $content = str_replace(['##web_preview_url##', '{{crm_global_email_footer}}', '{{crm_preheader_text}}'], [$preViewUrl, $footerText, $preHeader], $content);
 
-        if (Str::contains($content, ['##crm.', '{{crm'])) {
+        // '{{crm' without the dot keeps running the parse for any other {{crm...}} code left in the content.
+        if (Str::contains($content, '{{crm') || ShortcodeParser::hasExtendedCrmSmartCode($content)) {
             /**
              * Filter the content to parse extended CRM text such as SmartCodes.
              *

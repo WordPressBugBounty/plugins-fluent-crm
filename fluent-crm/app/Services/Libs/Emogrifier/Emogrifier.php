@@ -26,6 +26,12 @@ class Emogrifier
             require_once __DIR__ . '/scoped-vendor/autoload.php';
         }
 
+        if (!class_exists(SmartCodeSafeInliner::class, false)) {
+            // Loaded by path: the classmap-authoritative autoloader only knows classes from its last dump,
+            // and the parent class exists only once the scoped vendor autoloader above has run.
+            require_once __DIR__ . '/SmartCodeSafeInliner.php';
+        }
+
         return $this->handleTijsVerkoyen();
     }
 
@@ -47,7 +53,7 @@ class Emogrifier
             $mediaBlocks = implode("\n", $mediaMatches[0]);
         }
 
-        $inliner = new \FluentEmogrifier\Vendor\TijsVerkoyen\CssToInlineStyles\CssToInlineStyles();
+        $inliner = new SmartCodeSafeInliner();
         $result = $inliner->convert($html, $css);
 
         // Re-inject @media blocks for responsive email support

@@ -1,3 +1,4 @@
+<?php defined('ABSPATH') || exit; ?>
 <div class="fc_manage_sub_form">
     <form id="fluentcrm_preferences_form" class="fluentcrm_public_pref_form fc_public_form">
         <input type="hidden" name="_abs_email" value="<?php echo esc_html($abs_email); ?>"/>

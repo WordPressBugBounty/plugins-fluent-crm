@@ -36,20 +36,30 @@ class CampaignUrlMetric extends Model
         return $this->belongsTo(__NAMESPACE__ . '\UrlStores', 'url_id', 'id');
     }
 
+    /**
+     * Counts one more click (or unsubscribe) for a contact on a campaign, adding the row on the
+     * first one.
+     *
+     * The repeat case is a single UPDATE ... counter = counter + 1, so two requests at once both
+     * count, and it costs one query instead of a SELECT and an UPDATE. LIMIT 1 keeps an existing
+     * duplicate row from being counted twice; ORDER BY id makes that row deterministic, which
+     * statement-based replication requires for UPDATE ... LIMIT.
+     *
+     * @param array $data campaign_id, subscriber_id, type, optional url_id, ip_address
+     * @return static|true the new row, or true when an existing row was counted
+     */
     public static function maybeInsert($data)
     {
-        $query = static::where([
+        $updated = static::where([
             'campaign_id'   => $data['campaign_id'],
             'subscriber_id' => $data['subscriber_id'],
             'type'          => $data['type']
         ])->when(!empty($data['url_id']), function ($query) use ($data) {
             return $query->where('url_id', $data['url_id']);
-        });
+        })->orderBy('id')->limit(1)->increment('counter');
 
-        if ($instance = $query->first()) {
-            $instance->counter += 1;
-            $instance->save();
-            return $instance;
+        if ($updated) {
+            return true;
         }
 
         return static::create($data);

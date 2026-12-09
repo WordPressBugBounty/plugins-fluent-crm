@@ -4,7 +4,7 @@ namespace FluentCrm\App\Hooks\Handlers;
 
 use FluentCrm\App\Models\Campaign;
 use FluentCrm\App\Models\Funnel;
-use FluentCrm\App\Models\FunnelCampaign;
+use FluentCrm\App\Http\Controllers\FunnelController;
 use FluentCrm\App\Models\FunnelSequence;
 use FluentCrm\App\Models\FunnelSubscriber;
 use FluentCrm\App\Services\Funnel\Actions\ApplyCompanyAction;
@@ -67,6 +67,11 @@ class FunnelHandler
         add_action('init', [$this, 'registerEarlyActiveTriggers'], 2);
         add_action('init', [$this, 'handle'], 10);
         add_action('init', [$this, 'registerActiveTriggers'], 20);
+
+        add_action('wp_ajax_fluentcrm_save_funnel_sequence_ajax', [$this, 'saveSequences']);
+        add_action('wp_ajax_fluentcrm_save_funnel_email_action', [$this, 'saveEmailAction']);
+        add_action('wp_ajax_fluentcrm_save_campaign_email_body', [$this, 'saveCampaignEmail']);
+        add_action('fluentcrm_subscriber_status_to_subscribed', [$this, 'resumeSubscriberFunnels'], 1, 2);
     }
 
     /**
@@ -375,51 +380,7 @@ class FunnelHandler
         }
 
         $request = FluentCrm('request');
-        $funnelId = $request->get('funnel_id');
-        $funnel = Funnel::findOrFail($funnelId);
-
-        $settings = Helper::parseArrayOrJson($request->get('action_data'));
-
-        $settings['action_name'] = 'send_custom_email';
-
-        $funnelCampaign = Arr::get($settings, 'campaign', []);
-
-        $funnelCampaignId = Arr::get($funnelCampaign, 'id');
-
-        $data = Arr::only($funnelCampaign, array_keys(FunnelCampaign::getMock()));
-        $data['settings']['mailer_settings'] = Arr::get($settings, 'mailer_settings', []);
-
-        $type = 'created';
-
-        if ($funnelCampaignId && $funnel->id == Arr::get($data, 'parent_id')) {
-            // We have this campaign
-            $data['settings'] = \maybe_serialize($data['settings']);
-            $data['type'] = 'funnel_email_campaign';
-            $data['title'] = $funnel->title . ' (' . $funnel->id . ')';
-            FunnelCampaign::where('id', $funnelCampaignId)->update($data);
-            $type = 'updated';
-        } else {
-            $data['parent_id'] = $funnel->id;
-            $data['type'] = 'funnel_email_campaign';
-            $data['title'] = $funnel->title . ' (' . $funnel->id . ')';
-            $campaign = FunnelCampaign::create($data);
-            $funnelCampaignId = $campaign->id;
-        }
-
-        if (Arr::get($funnelCampaign, 'design_template') == 'visual_builder') {
-            $design = Arr::get($funnelCampaign, '_visual_builder_design', []);
-            fluentcrm_update_campaign_meta($funnelCampaignId, '_visual_builder_design', $design);
-        } else {
-            fluentcrm_delete_campaign_meta($funnelCampaignId, '_visual_builder_design');
-        }
-
-        $refCampaign = FunnelCampaign::find($funnelCampaignId);
-
-        wp_send_json([
-            'type'               => $type,
-            'reference_campaign' => $funnelCampaignId,
-            'campaign'           => Arr::only($refCampaign->toArray(), array_keys(FunnelCampaign::getMock()))
-        ], 200);
+        wp_send_json((new FunnelController())->saveEmailActionFallback($request), 200);
     }
 
     public function saveCampaignEmail()
@@ -470,7 +431,13 @@ class FunnelHandler
 
         $campaign = Campaign::findOrFail($id);
 
-        $campaign->fill($updateData)->save();
+        $campaign->fill($updateData);
+        if (!$campaign->saveDraftChanges()) {
+            wp_send_json([
+                'message' => __('Only draft campaigns can be edited. Unschedule a scheduled campaign first.', 'fluent-crm')
+            ], 422);
+        }
+        $campaign = Campaign::findOrFail($id);
 
         $nextStep = Arr::get($data, 'next_step');
 

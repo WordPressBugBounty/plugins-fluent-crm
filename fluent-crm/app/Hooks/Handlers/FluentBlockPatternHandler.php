@@ -4,6 +4,16 @@ namespace FluentCrm\App\Hooks\Handlers;
 
 class FluentBlockPatternHandler
 {
+    /**
+     * Register the block editor pattern filters.
+     */
+    public function register()
+    {
+        add_filter('fluent_crm/block_editor_unregister_all_patterns', [$this, 'shouldUnregisterAllPatterns'], 10, 3);
+        add_filter('fluent_crm/block_editor_custom_pattern_categories', [$this, 'addCustomPatternCategories'], 10, 1);
+        add_filter('fluent_crm/block_editor_custom_patterns', [$this, 'addCustomPatterns'], 10, 1);
+    }
+
     public function shouldUnregisterAllPatterns($shouldUnregister, $context = '', $data = [])
     {
         return true;

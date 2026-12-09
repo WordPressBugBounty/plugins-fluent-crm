@@ -1,4 +1,6 @@
 <?php
+
+defined('ABSPATH') || exit;
 /*
  * @var \FluentCrm\App\Models\Subscriber $subscriber
  * @var \FluentCrm\App\Models\CampaignEmail $campaign_email

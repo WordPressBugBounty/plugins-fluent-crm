@@ -4,8 +4,8 @@ namespace FluentCrm\App\Services\Libs\Mailer;
 
 use FluentCrm\App\Models\Subscriber;
 use FluentCrm\App\Services\Helper;
+use FluentCrm\App\Services\Libs\Parser\ShortcodeParser;
 use FluentCrm\Framework\Support\Arr;
-use FluentCrm\Framework\Support\Str;
 
 /**
  * Render a double opt-in email through the same pipeline for delivery and preview.
@@ -52,7 +52,7 @@ class DoubleOptinRenderer
             $subscriber
         );
 
-        if (Str::contains($emailBody, ['##crm.', '{{crm.'])) {
+        if (ShortcodeParser::hasExtendedCrmSmartCode($emailBody)) {
             $emailBody = apply_filters('fluent_crm/parse_extended_crm_text', $emailBody, $subscriber, $level);
         }
 

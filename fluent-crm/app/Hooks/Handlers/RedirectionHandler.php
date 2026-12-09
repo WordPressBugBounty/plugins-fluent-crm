@@ -6,6 +6,7 @@ use FluentCrm\App\Models\Campaign;
 use FluentCrm\App\Models\CampaignEmail;
 use FluentCrm\App\Models\CampaignUrlMetric;
 use FluentCrm\App\Models\UrlStores;
+use FluentCrm\App\Services\ActionLinkGuard;
 use FluentCrm\Framework\Support\Arr;
 
 /**
@@ -17,6 +18,49 @@ use FluentCrm\Framework\Support\Arr;
  */
 class RedirectionHandler
 {
+    /**
+     * Make the verified contact available to this request even if response headers have been sent.
+     */
+    private function setVerifiedClickCookies($campaignEmail)
+    {
+        if ($this->wasSentToCurrentAddress($campaignEmail)) {
+            $secureHash = fluentCrmGetContactSecureHash($campaignEmail->subscriber_id);
+            $_COOKIE['fc_hash_secure'] = $secureHash;
+            if (!headers_sent()) {
+                setcookie('fc_hash_secure', $secureHash, time() + 90 * DAY_IN_SECONDS, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true);
+            }
+        }
+        if ($campaignEmail->campaign_id && !headers_sent()) {
+            $this->setCampaignAttributionCookies($campaignEmail->campaign_id);
+        }
+    }
+
+    /**
+     * Keep the numeric campaign cookie for addons and authenticate it for FluentCart.
+     */
+    private function setCampaignAttributionCookies($campaignId)
+    {
+        $expires = time() + 28 * DAY_IN_SECONDS;
+        $signature = wp_hash('fluentcrm-attribution|' . $campaignId . '|' . $expires, 'auth');
+        setcookie('fc_cid', $campaignId, $expires, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true);
+        setcookie('fc_cid_proof', $expires . '.' . $signature, $expires, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true);
+    }
+
+    /**
+     * Set by trackUrlClick() when the link runs actions and the actions wait for the hand-off POST.
+     *
+     * @var CampaignEmail|null
+     */
+    protected $pendingActionEmail = null;
+
+    /**
+     * How redirect() answers instead of a plain redirect: an ActionLinkGuard::decide() result
+     * ("auto" or a scanner reason) or head_request. Null for a plain redirect.
+     *
+     * @var string|null
+     */
+    protected $pendingDecision = null;
+
     public function redirect($data)
     {
         nocache_headers();
@@ -45,6 +89,19 @@ class RedirectionHandler
         $redirectUrl = trim($this->trackUrlClick($mailId, $urlData, $isAnonymousClick));
         $redirectUrl = htmlspecialchars_decode($redirectUrl);
 
+        if ($this->pendingDecision !== null) {
+            if ($this->pendingDecision !== 'head_request') {
+                do_action('fluentcrm_email_url_click', $redirectUrl, $mailId, $urlData);
+            }
+            ActionLinkGuard::renderHandOff([
+                'ns'          => $urlSlug,
+                'mid'         => $mailId,
+                'fch'         => $urlData->url_token,
+                'signed_hash' => sanitize_text_field((string)Arr::get($data, 'signed_hash', '')),
+                'ano'         => $isAnonymousClick ? 1 : '',
+            ], $this->pendingActionEmail, $urlData, $this->pendingDecision);
+        }
+
         if (!$redirectUrl) {
             wp_redirect(home_url(), 307);
             exit;
@@ -52,13 +109,24 @@ class RedirectionHandler
 
         // remove zero width space
         $redirectUrl = str_replace(["\xE2\x80\x8B", '%E2%80%8B'], '', $redirectUrl);
-        do_action('fluentcrm_email_url_click', $redirectUrl, $mailId, $urlData);
+        if (!self::isHeadRequest()) {
+            do_action('fluentcrm_email_url_click', $redirectUrl, $mailId, $urlData);
+        }
         wp_redirect($redirectUrl, 307);
         exit;
     }
 
     public function trackUrlClick($mailId, $urlData, $isAnonymousClick = false)
     {
+        // A HEAD request only checks the link: no click, no open, no cookie, no actions. An action
+        // link answers an empty 200, so the HEAD learns nothing about where it leads.
+        if (self::isHeadRequest()) {
+            if (ActionLinkGuard::isActionUrl($urlData->url)) {
+                $this->pendingDecision = 'head_request';
+            }
+            return $urlData->url;
+        }
+
         if (!$mailId) {
             return $urlData->url;
         }
@@ -81,6 +149,9 @@ class RedirectionHandler
         if (empty($urlData->url_token) || substr($campaignEmail->email_hash, 0, 8) !== $urlData->url_token) {
             return $urlData->url;
         }
+
+        // Read the visitor's cookies before this click sets fc_hash_secure below.
+        $knownVisitor = ActionLinkGuard::isActionUrl($urlData->url) ? ActionLinkGuard::visitorProof() : '';
 
         // A tracked click also counts as an open, unless the campaign's review step set opens to
         // anonymous or off: an identified open would then name a contact the setting keeps out.
@@ -105,7 +176,13 @@ class RedirectionHandler
         $url = str_replace('&amp;', '&', $url);
         $url = esc_url_raw($url);
 
-        $isSmartUrl = strpos($url, 'route=smart_url');
+        $decision = (ActionLinkGuard::isActionUrl($url) && ActionLinkGuard::isEnabled())
+            ? ActionLinkGuard::decide($campaignEmail, $urlData, $knownVisitor)
+            : 'direct';
+
+        // The hand-off POST sets the tracking cookies. Setting them on this GET would let a scanner
+        // that fetches the same link again come back as a known visitor.
+        $waitsForPost = !in_array($decision, ['direct', 'known_visitor'], true);
 
         $tokenVerified = false;
 
@@ -119,17 +196,11 @@ class RedirectionHandler
          * @since 2.8.44
          *
          */
-        if (apply_filters('fluent_crm/will_use_cookie', true) && !empty($urlData->url_token)) {
+        if (!$waitsForPost && apply_filters('fluent_crm/will_use_cookie', true) && !empty($urlData->url_token)) {
             // validate the URL token here
             if (substr($campaignEmail->email_hash, 0, 8) === $urlData->url_token) {
                 $tokenVerified = true;
-                $secureHash = fluentCrmGetContactSecureHash($campaignEmail->subscriber_id);
-                setcookie("fc_hash_secure", $secureHash, time() + 7776000, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true);  /* expire in 90 days */
-                $_COOKIE['fc_hash_secure'] = $secureHash;
-            }
-
-            if ($campaignEmail->campaign_id) {
-                setcookie("fc_cid", $campaignEmail->campaign_id, time() + 2419200, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true);  /* expire in 28 days */
+                $this->setVerifiedClickCookies($campaignEmail);
             }
         }
 
@@ -140,11 +211,22 @@ class RedirectionHandler
         $args = $campaign->getUtmParams();
 
         if (!$isAnonymousClick) {
-            $campaignEmail->click_counter += 1;
+            // One UPDATE in MySQL, so two clicks at once both count. COALESCE: most rows start
+            // with click_counter NULL, and NULL + 1 stays NULL.
+            $columns = ['click_counter' => fluentCrmDb()->raw('COALESCE(`click_counter`, 0) + 1')];
+            if ($clickCountsAsOpen) {
+                $columns['is_open'] = 1;
+            }
+            CampaignEmail::where('id', $campaignEmail->id)->update($columns);
+
+            $campaignEmail->click_counter = (int)$campaignEmail->click_counter + 1;
             if ($clickCountsAsOpen) {
                 $campaignEmail->is_open = 1;
             }
-            $campaignEmail->save();
+            $campaignEmail->syncOriginalAttributes(['click_counter', 'is_open']);
+            if ($campaignEmail->isDirty()) {
+                $campaignEmail->save(); // anything a hook changed on the model before this point
+            }
             // A click proves the address receives mail.
             (new Cleanup())->resetSoftBounceCount($campaignEmail->subscriber);
         } else {
@@ -163,15 +245,112 @@ class RedirectionHandler
             do_action('fluent_crm/track_activity_by_subscriber', $campaignEmail->subscriber);
         }
 
-        if ($isSmartUrl) {
-            // this is a smart URL
+        if ($waitsForPost) {
+            // The actions wait for the hand-off POST.
+            $this->pendingActionEmail = $campaignEmail;
+            $this->pendingDecision = $decision;
+        } else {
+            if ($decision !== 'direct') {
+                ActionLinkGuard::report('fluent_crm/action_link_confirmed', $decision, $campaignEmail, $urlData);
+            }
+            $args = $this->runActionLinkHooks($campaignEmail, $urlData, $url, $tokenVerified, (string)Arr::get($_REQUEST, 'signed_hash', ''), $args);
+        }
+
+        if ($args) {
+            $url = add_query_arg($args, $url);
+        }
+
+        return $url;
+    }
+
+    /**
+     * Whether the email went to the address its contact holds now.
+     *
+     * Only such a click sets fc_hash_secure. The cookie stands for "this browser read the contact's
+     * inbox" (Helper::hasSecureCookieForEmail()), and an email sent to an address the contact has
+     * since left shows nothing about the new one. An email with no stored address is accepted.
+     *
+     * @param \FluentCrm\App\Models\CampaignEmail $campaignEmail with its subscriber loaded
+     * @return bool
+     */
+    private function wasSentToCurrentAddress($campaignEmail)
+    {
+        $sentTo = (string)$campaignEmail->email_address;
+
+        return !$sentTo || strtolower($sentTo) === strtolower((string)$campaignEmail->subscriber->email);
+    }
+
+    /**
+     * Applies an action link's hooks after the hand-off POST (see ActionLinkGuard::confirm()).
+     *
+     * Checks the email token again, because the POST comes from the client. The click itself was
+     * already recorded on the GET, so this records no metric. Pro's listeners usually redirect and
+     * exit inside the hooks; when nothing exits, the return value is where to send the browser.
+     *
+     * @param int $mailId fc_campaign_emails id
+     * @param object $urlData fc_url_stores row, with url_token set from the posted fch
+     * @param string $signedHash signed_hash from the original email link, for Smart Link auto-login
+     * @param bool $isAnonymousClick
+     * @return string redirect URL
+     */
+    public function confirmActionLink($mailId, $urlData, $signedHash = '', $isAnonymousClick = false)
+    {
+        $campaignEmail = $mailId ? CampaignEmail::with(['subscriber'])->find($mailId) : null;
+
+        if (!$campaignEmail || !$campaignEmail->subscriber) {
+            return $urlData->url;
+        }
+
+        if (empty($urlData->url_token) || substr($campaignEmail->email_hash, 0, 8) !== $urlData->url_token) {
+            return $urlData->url;
+        }
+
+        $campaign = fluentCrmGetFromCache('campaign_' . $campaignEmail->campaign_id, function () use ($campaignEmail) {
+            return Campaign::withoutGlobalScopes()->find($campaignEmail->campaign_id);
+        });
+
+        $tokenVerified = false;
+
+        // Same cookie rule as trackUrlClick(): Pro's auto-login needs the current contact to match.
+        if (apply_filters('fluent_crm/will_use_cookie', true)) {
+            $tokenVerified = true;
+            $this->setVerifiedClickCookies($campaignEmail);
+        }
+
+        ActionLinkGuard::report('fluent_crm/action_link_confirmed', $isAnonymousClick ? 'confirmed_anonymous' : 'confirmed', $campaignEmail, $urlData);
+
+        $url = esc_url_raw(str_replace('&amp;', '&', $urlData->url));
+        $args = $campaign ? $campaign->getUtmParams() : [];
+
+        $args = $this->runActionLinkHooks($campaignEmail, $urlData, $url, $tokenVerified, $signedHash, $args);
+
+        if ($args) {
+            $url = add_query_arg($args, $url);
+        }
+
+        return $url;
+    }
+
+    /**
+     * Fires the Smart Link and Link Click goal hooks for a verified email click.
+     *
+     * @param CampaignEmail $campaignEmail
+     * @param object $urlData
+     * @param string $url sanitized stored URL
+     * @param bool $tokenVerified the fch token matched and the tracking cookie is set
+     * @param string $signedHash
+     * @param array $args query args for the fallback redirect
+     * @return array $args, with the goal's cache-busting timer added for a Link Click goal URL
+     */
+    protected function runActionLinkHooks($campaignEmail, $urlData, $url, $tokenVerified, $signedHash, $args)
+    {
+        if (strpos($url, 'route=smart_url') !== false) {
             $url_components = wp_parse_url($url);
-            parse_str($url_components['query'], $params);
+            parse_str(Arr::get($url_components, 'query', ''), $params);
 
             if (!empty($params['slug'])) {
                 $subscriber = $campaignEmail->subscriber;
 
-                $signedHash = Arr::get($_REQUEST, 'signed_hash');
                 $isSecure = $tokenVerified && $signedHash && \FluentCrm\App\Services\Helper::verifySmartUrlHash($campaignEmail->email_hash, $signedHash);
 
                 if ($isSecure) {
@@ -184,7 +363,7 @@ class RedirectionHandler
 
         if (strpos($urlData->url, 'route=bnu') !== false) {
             $url_components = wp_parse_url($url);
-            parse_str($url_components['query'], $params);
+            parse_str(Arr::get($url_components, 'query', ''), $params);
             if (!empty($params['aid'])) {
                 $benchmarkActionId = intval($params['aid']);
                 // Hook name typo kept for backward compatibility with Pro.
@@ -193,10 +372,16 @@ class RedirectionHandler
             $args['bnu_timer_' . time()] = time();
         }
 
-        if ($args) {
-            $url = add_query_arg($args, $url);
-        }
+        return $args;
+    }
 
-        return $url;
+    /**
+     * Whether this is a HEAD request: a link check, not a click.
+     *
+     * @return bool
+     */
+    public static function isHeadRequest()
+    {
+        return strtoupper((string)Arr::get($_SERVER, 'REQUEST_METHOD', '')) === 'HEAD';
     }
 }

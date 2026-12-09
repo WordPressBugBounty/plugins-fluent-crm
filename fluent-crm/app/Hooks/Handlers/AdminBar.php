@@ -19,6 +19,14 @@ use FluentCrm\Framework\Support\Arr;
 
 class AdminBar
 {
+    /**
+     * Register the admin bar menu.
+     */
+    public function register()
+    {
+        add_action('admin_bar_menu', [$this, 'init']);
+    }
+
     public function init()
     {
         $contactPermission = PermissionManager::currentUserCan('fcrm_read_contacts');
@@ -73,9 +81,12 @@ class AdminBar
             'edit_user_vars'  => $editingUserVars,
             'trans' => [
                 'Search Contacts' => __('Search contacts', 'fluent-crm'),
+                'Search in CRM' => __('Search in CRM', 'fluent-crm'),
+                'Best Matches' => __('Best matches', 'fluent-crm'),
                 'Type and press enter' => __('Type and press Enter', 'fluent-crm'),
                 'Type to search contacts' => __('Type to search contacts', 'fluent-crm'),
                 'Quick Links' => __('Quick Links', 'fluent-crm'),
+                'Quick links' => __('Quick links', 'fluent-crm'),
                 'Sorry no contact found' => __('Sorry, no contacts found', 'fluent-crm'),
                 'Load More' => __('Load more', 'fluent-crm'),
                 'Close' => __('Close', 'fluent-crm')

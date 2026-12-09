@@ -4,13 +4,12 @@ namespace FluentCrm\App\Services;
 
 // This is an auto-generated file (node i18n.node.js). Please do not edit manually.
 // Source: literal $t() / $_n() / $_x() calls under resources/, plus reservedWords.json.
+// Plural rows (_n_noop) are resolved to every catalog form by TransPlurals.
 class TransStrings
 {
     public static function getStrings()
     {
-        return [
-            /* translators: %1$s is the delay amount, %2$s is the delay unit, e.g. days */
-            '%1$s %2$s after the starting point' => __('%1$s %2$s after the starting point', 'fluent-crm'),
+        return TransPlurals::resolve([
             /* translators: %1$s is the number of contacts imported so far, %2$s is the total number of contacts to import */
             '%1$s / %2$s Contacts' => __('%1$s / %2$s Contacts', 'fluent-crm'),
             /* translators: %1$s is the click count, %2$s is the percentage of sent emails */
@@ -38,17 +37,11 @@ class TransStrings
             /* translators: %1$s is the metric name (Open Rate or Click Rate), %2$s is its value; the trailing % is a literal percent sign */
             '%1$s: %2$s%' => __('%1$s: %2$s%', 'fluent-crm'),
             /* translators: %d is the number of emails in the sequence */
-            '%d Email' => __('%d Email', 'fluent-crm'),
-            /* translators: %d is the number of emails in the sequence */
-            '%d Emails' => __('%d Emails', 'fluent-crm'),
+            "%d Email\x00%d Emails" => _n_noop('%d Email', '%d Emails', 'fluent-crm'),
             /* translators: %d is the number of subscribers in the sequence */
-            '%d contact' => __('%d contact', 'fluent-crm'),
-            /* translators: %d is the number of subscribers in the sequence */
-            '%d contacts' => __('%d contacts', 'fluent-crm'),
+            "%d contact\x00%d contacts" => _n_noop('%d contact', '%d contacts', 'fluent-crm'),
             /* translators: %d is the number of custom fields in this group */
-            '%d field' => __('%d field', 'fluent-crm'),
-            /* translators: %d is the number of custom fields in this group */
-            '%d fields' => __('%d fields', 'fluent-crm'),
+            "%d field\x00%d fields" => _n_noop('%d field', '%d fields', 'fluent-crm'),
             /* translators: %s is the key of a trigger that is no longer available */
             '%s (inactive)' => __('%s (inactive)', 'fluent-crm'),
             /* translators: %s is the automation step title */
@@ -58,9 +51,7 @@ class TransStrings
             /* translators: %s is the number of items shown per page */
             '%s / page' => __('%s / page', 'fluent-crm'),
             /* translators: %s is the number of campaigns */
-            '%s Campaign' => __('%s Campaign', 'fluent-crm'),
-            /* translators: %s is the number of campaigns */
-            '%s Campaigns' => __('%s Campaigns', 'fluent-crm'),
+            "%s Campaign\x00%s Campaigns" => _n_noop('%s Campaign', '%s Campaigns', 'fluent-crm'),
             /* translators: %s is the email status, e.g. Sent or Failed */
             '%s Emails' => __('%s Emails', 'fluent-crm'),
             /* translators: %s is the name of the CRM being migrated from */
@@ -69,54 +60,40 @@ class TransStrings
             '%s Sent' => __('%s Sent', 'fluent-crm'),
             /* translators: %s is the integration name, e.g. WooCommerce */
             '%s Settings' => __('%s Settings', 'fluent-crm'),
+            /* translators: %s is the delay, e.g. 5 days */
+            '%s after the starting point' => __('%s after the starting point', 'fluent-crm'),
             /* translators: %s is a comma-separated list of search field keys the user typed, such as "zip:, area:" */
             '%s are not search fields, so they were matched as plain text.' => __('%s are not search fields, so they were matched as plain text.', 'fluent-crm'),
             /* translators: %s is the number of selected contacts. Used inside button labels such as "Add 2 tags to 3 contacts" */
-            '%s contact' => __('%s contact', 'fluent-crm'),
+            "%s contact\x00%s contacts" => _n_noop('%s contact', '%s contacts', 'fluent-crm'),
             /* translators: %s is the number of contacts matching the selection */
             '%s contact found based on your selection' => __('%s contact found based on your selection', 'fluent-crm'),
             /* translators: %s is the number of contacts processed */
-            '%s contact has been processed' => __('%s contact has been processed', 'fluent-crm'),
+            "%s contact has been processed\x00%s contacts have been processed" => _n_noop('%s contact has been processed', '%s contacts have been processed', 'fluent-crm'),
             /* translators: %s is the number of contacts processed so far */
-            '%s contact processed so far...' => __('%s contact processed so far...', 'fluent-crm'),
-            /* translators: %s is the number of selected contacts. Used inside button labels such as "Add 2 tags to 3 contacts" */
-            '%s contacts' => __('%s contacts', 'fluent-crm'),
+            "%s contact processed so far...\x00%s contacts processed so far..." => _n_noop('%s contact processed so far...', '%s contacts processed so far...', 'fluent-crm'),
             /* translators: %s is the number of contacts matching the selection */
             '%s contacts found based on your selection' => __('%s contacts found based on your selection', 'fluent-crm'),
-            /* translators: %s is the number of contacts processed */
-            '%s contacts have been processed' => __('%s contacts have been processed', 'fluent-crm'),
-            /* translators: %s is the number of contacts processed so far */
-            '%s contacts processed so far...' => __('%s contacts processed so far...', 'fluent-crm'),
             /* translators: %s is the number of days */
-            '%s day' => __('%s day', 'fluent-crm'),
-            /* translators: %s is the number of days */
+            "%s day\x00%s days" => _n_noop('%s day', '%s days', 'fluent-crm'),
+            /* translators: %s: number of days */
             '%s days' => __('%s days', 'fluent-crm'),
             /* translators: %s is the number of emails that failed to send */
-            '%s email failed to send. Try resending.' => __('%s email failed to send. Try resending.', 'fluent-crm'),
-            /* translators: %s is the number of emails that failed to send */
-            '%s emails failed to send. Try resending.' => __('%s emails failed to send. Try resending.', 'fluent-crm'),
+            "%s email failed to send. Try resending.\x00%s emails failed to send. Try resending." => _n_noop('%s email failed to send. Try resending.', '%s emails failed to send. Try resending.', 'fluent-crm'),
             /* translators: %s is the number of hours */
-            '%s hour' => __('%s hour', 'fluent-crm'),
-            /* translators: %s is the number of hours */
-            '%s hours' => __('%s hours', 'fluent-crm'),
+            "%s hour\x00%s hours" => _n_noop('%s hour', '%s hours', 'fluent-crm'),
             /* translators: %s is a search field key the user typed, such as "zip:" */
             '%s is not a search field, so it was matched as plain text.' => __('%s is not a search field, so it was matched as plain text.', 'fluent-crm'),
             /* translators: %s is the number of chosen tags (first pair) or lists (second pair). Used inside "Add %1$s to %2$s" */
-            '%s list' => __('%s list', 'fluent-crm'),
-            /* translators: %s is the number of chosen tags (first pair) or lists (second pair). Used inside "Add %1$s to %2$s" */
-            '%s lists' => __('%s lists', 'fluent-crm'),
+            "%s list\x00%s lists" => _n_noop('%s list', '%s lists', 'fluent-crm'),
             /* translators: %s is the number of messages that still need updating */
-            '%s message needs updating to the new format. It will not appear in your inbox until this finishes.' => __('%s message needs updating to the new format. It will not appear in your inbox until this finishes.', 'fluent-crm'),
+            "%s message needs updating to the new format. It will not appear in your inbox until this finishes.\x00%s messages need updating to the new format. They will not appear in your inbox until this finishes." => _n_noop('%s message needs updating to the new format. It will not appear in your inbox until this finishes.', '%s messages need updating to the new format. They will not appear in your inbox until this finishes.', 'fluent-crm'),
             /* translators: %s is the number of messages that were updated */
-            '%s message was updated and is now in your inbox.' => __('%s message was updated and is now in your inbox.', 'fluent-crm'),
-            /* translators: %s is the number of messages that still need updating */
-            '%s messages need updating to the new format. They will not appear in your inbox until this finishes.' => __('%s messages need updating to the new format. They will not appear in your inbox until this finishes.', 'fluent-crm'),
-            /* translators: %s is the number of messages that were updated */
-            '%s messages were updated and are now in your inbox.' => __('%s messages were updated and are now in your inbox.', 'fluent-crm'),
+            "%s message was updated and is now in your inbox.\x00%s messages were updated and are now in your inbox." => _n_noop('%s message was updated and is now in your inbox.', '%s messages were updated and are now in your inbox.', 'fluent-crm'),
             /* translators: %s is the number of minutes */
-            '%s minute' => __('%s minute', 'fluent-crm'),
-            /* translators: %s is the number of minutes */
-            '%s minutes' => __('%s minutes', 'fluent-crm'),
+            "%s minute\x00%s minutes" => _n_noop('%s minute', '%s minutes', 'fluent-crm'),
+            /* translators: %s is the number of months */
+            "%s month\x00%s months" => _n_noop('%s month', '%s months', 'fluent-crm'),
             /* translators: %s is the number of pinned lists and tags that did not fit and are shown in this dropdown */
             '%s more' => __('%s more', 'fluent-crm'),
             /* translators: %s is the number of matching options not shown in the list */
@@ -128,17 +105,11 @@ class TransStrings
             /* translators: %s is the number of selected items */
             '%s selected' => __('%s selected', 'fluent-crm'),
             /* translators: %s is the number of subscribed contacts in the list */
-            '%s subscribed contact' => __('%s subscribed contact', 'fluent-crm'),
-            /* translators: %s is the number of subscribed contacts in the list */
-            '%s subscribed contacts' => __('%s subscribed contacts', 'fluent-crm'),
+            "%s subscribed contact\x00%s subscribed contacts" => _n_noop('%s subscribed contact', '%s subscribed contacts', 'fluent-crm'),
             /* translators: %s is the number of chosen tags (first pair) or lists (second pair). Used inside "Add %1$s to %2$s" */
-            '%s tag' => __('%s tag', 'fluent-crm'),
+            "%s tag\x00%s tags" => _n_noop('%s tag', '%s tags', 'fluent-crm'),
             /* translators: %s is the number of tags imported */
-            '%s tag has been imported.' => __('%s tag has been imported.', 'fluent-crm'),
-            /* translators: %s is the number of chosen tags (first pair) or lists (second pair). Used inside "Add %1$s to %2$s" */
-            '%s tags' => __('%s tags', 'fluent-crm'),
-            /* translators: %s is the number of tags imported */
-            '%s tags have been imported.' => __('%s tags have been imported.', 'fluent-crm'),
+            "%s tag has been imported.\x00%s tags have been imported." => _n_noop('%s tag has been imported.', '%s tags have been imported.', 'fluent-crm'),
             /* translators: %s: number of grouped actions */
             '%s times' => __('%s times', 'fluent-crm'),
             /* translators: %s is a number of opens or clicks */
@@ -148,13 +119,9 @@ class TransStrings
             /* translators: %s is the total number of anonymous email opens */
             '%s total opens' => __('%s total opens', 'fluent-crm'),
             /* translators: %s is the number of WordPress users imported as contacts */
-            '%s user has been imported as a contact.' => __('%s user has been imported as a contact.', 'fluent-crm'),
-            /* translators: %s is the number of WordPress users imported as contacts */
-            '%s users have been imported as contacts.' => __('%s users have been imported as contacts.', 'fluent-crm'),
+            "%s user has been imported as a contact.\x00%s users have been imported as contacts." => _n_noop('%s user has been imported as a contact.', '%s users have been imported as contacts.', 'fluent-crm'),
             /* translators: %s is the number of weeks */
-            '%s week' => __('%s week', 'fluent-crm'),
-            /* translators: %s is the number of weeks */
-            '%s weeks' => __('%s weeks', 'fluent-crm'),
+            "%s week\x00%s weeks" => _n_noop('%s week', '%s weeks', 'fluent-crm'),
             /* translators: %s is the item type being mapped, "List" or "Tag" */
             '%s will be created automatically in FluentCRM' => __('%s will be created automatically in FluentCRM', 'fluent-crm'),
             /* translators: %s is a number of hours, e.g. "5h ago" */
@@ -168,6 +135,9 @@ class TransStrings
             /* translators: %d is the number of further lists or tags not shown in the table cell */
             '+%d more' => __('+%d more', 'fluent-crm'),
             '+155555555' => __('+155555555', 'fluent-crm'),
+            '30 Days' => __('30 Days', 'fluent-crm'),
+            '60 Days' => __('60 Days', 'fluent-crm'),
+            '90 Days' => __('90 Days', 'fluent-crm'),
             'A bulk action is still running. Leaving stops it after the current batch; contacts already processed keep the change.' => __('A bulk action is still running. Leaving stops it after the current batch; contacts already processed keep the change.', 'fluent-crm'),
             'A campaign can use less tracking than your compliance settings, not more.' => __('A campaign can use less tracking than your compliance settings, not more.', 'fluent-crm'),
             'A title for your link, so you do not forget it' => __('A title for your link, so you do not forget it', 'fluent-crm'),
@@ -204,9 +174,7 @@ class TransStrings
             'Abandoned carts will appear here.' => __('Abandoned carts will appear here.', 'fluent-crm'),
             'About' => __('About', 'fluent-crm'),
             /* translators: %d is the approximate number of completed contacts that can run the newly added steps */
-            'About %d contact can continue to the newly added automation steps.' => __('About %d contact can continue to the newly added automation steps.', 'fluent-crm'),
-            /* translators: %d is the approximate number of completed contacts that can run the newly added steps */
-            'About %d contacts can continue to the newly added automation steps.' => __('About %d contacts can continue to the newly added automation steps.', 'fluent-crm'),
+            "About %d contact can continue to the newly added automation steps.\x00About %d contacts can continue to the newly added automation steps." => _n_noop('About %d contact can continue to the newly added automation steps.', 'About %d contacts can continue to the newly added automation steps.', 'fluent-crm'),
             'About this company' => __('About this company', 'fluent-crm'),
             'Action' => __('Action', 'fluent-crm'),
             'Action Blocks' => __('Action Blocks', 'fluent-crm'),
@@ -283,6 +251,7 @@ class TransStrings
             /* translators: %s is the name typed in the search box, to be created as a new item */
             'Add new: %s' => __('Add new: %s', 'fluent-crm'),
             'Add or remove' => __('Add or remove', 'fluent-crm'),
+            'Add smartcodes' => __('Add smartcodes', 'fluent-crm'),
             'Add sticky note' => __('Add sticky note', 'fluent-crm'),
             'Add the following line to your wp-config.php file to enable these tools:' => __('Add the following line to your wp-config.php file to enable these tools:', 'fluent-crm'),
             'Add to List' => __('Add to List', 'fluent-crm'),
@@ -360,6 +329,7 @@ class TransStrings
             'All Products' => __('All Products', 'fluent-crm'),
             'All Sequences' => __('All Sequences', 'fluent-crm'),
             'All Statuses' => __('All Statuses', 'fluent-crm'),
+            'All Time' => __('All Time', 'fluent-crm'),
             'All available contacts' => __('All available contacts', 'fluent-crm'),
             'All clicked URLs' => __('All clicked URLs', 'fluent-crm'),
             'All conditions inside a group must match.' => __('All conditions inside a group must match.', 'fluent-crm'),
@@ -725,8 +695,11 @@ class TransStrings
             'Conditional blocks are not allowed inside conditional child branches' => __('Conditional blocks are not allowed inside conditional child branches', 'fluent-crm'),
             'Conditionals' => __('Conditionals', 'fluent-crm'),
             'Conditions' => __('Conditions', 'fluent-crm'),
-            /* translators: %s is the schedule frequency: daily, weekly or monthly */
+            /* translators: %s is the schedule frequency */
             'Conditions for sending %s emails' => __('Conditions for sending %s emails', 'fluent-crm'),
+            'Conditions for sending daily emails' => __('Conditions for sending daily emails', 'fluent-crm'),
+            'Conditions for sending monthly emails' => __('Conditions for sending monthly emails', 'fluent-crm'),
+            'Conditions for sending weekly emails' => __('Conditions for sending weekly emails', 'fluent-crm'),
             'Configure' => __('Configure', 'fluent-crm'),
             'Configure Company Custom Fields' => __('Configure Company Custom Fields', 'fluent-crm'),
             'Configure Custom Contact Fields' => __('Configure Custom Contact Fields', 'fluent-crm'),
@@ -973,13 +946,9 @@ class TransStrings
             'Delay from starting point' => __('Delay from starting point', 'fluent-crm'),
             'Delete' => __('Delete', 'fluent-crm'),
             /* translators: %s is the number of selected contacts */
-            'Delete %s contact' => __('Delete %s contact', 'fluent-crm'),
+            "Delete %s contact\x00Delete %s contacts" => _n_noop('Delete %s contact', 'Delete %s contacts', 'fluent-crm'),
             /* translators: %s is the number of selected contacts */
-            'Delete %s contact?' => __('Delete %s contact?', 'fluent-crm'),
-            /* translators: %s is the number of selected contacts */
-            'Delete %s contacts' => __('Delete %s contacts', 'fluent-crm'),
-            /* translators: %s is the number of selected contacts */
-            'Delete %s contacts?' => __('Delete %s contacts?', 'fluent-crm'),
+            "Delete %s contact?\x00Delete %s contacts?" => _n_noop('Delete %s contact?', 'Delete %s contacts?', 'fluent-crm'),
             'Delete Campaigns' => __('Delete Campaigns', 'fluent-crm'),
             'Delete Cart' => __('Delete Cart', 'fluent-crm'),
             'Delete Companies' => __('Delete Companies', 'fluent-crm'),
@@ -1287,9 +1256,7 @@ class TransStrings
             'Export contacts' => __('Export contacts', 'fluent-crm'),
             'Export failed. Please try again.' => __('Export failed. Please try again.', 'fluent-crm'),
             /* translators: %s is the number of selected contacts */
-            'Exporting %s selected contact' => __('Exporting %s selected contact', 'fluent-crm'),
-            /* translators: %s is the number of selected contacts */
-            'Exporting %s selected contacts' => __('Exporting %s selected contacts', 'fluent-crm'),
+            "Exporting %s selected contact\x00Exporting %s selected contacts" => _n_noop('Exporting %s selected contact', 'Exporting %s selected contacts', 'fluent-crm'),
             'Exporting all contacts matching your current filters' => __('Exporting all contacts matching your current filters', 'fluent-crm'),
             'Exporting notes is only available in the Pro version.' => __('Exporting notes is only available in the Pro version.', 'fluent-crm'),
             'Exporting_archived_campaign_Emails_alert' => __('Exporting archived campaign emails is only available in the Pro version of FluentCRM', 'fluent-crm'),
@@ -1680,9 +1647,7 @@ class TransStrings
             'Match any of' => __('Match any of', 'fluent-crm'),
             'Match none of' => __('Match none of', 'fluent-crm'),
             /* translators: %s is the number of condition groups in this condition block */
-            'Matching %s condition set' => __('Matching %s condition set', 'fluent-crm'),
-            /* translators: %s is the number of condition groups in this condition block */
-            'Matching %s condition sets' => __('Matching %s condition sets', 'fluent-crm'),
+            "Matching %s condition set\x00Matching %s condition sets" => _n_noop('Matching %s condition set', 'Matching %s condition sets', 'fluent-crm'),
             'Max Campaigns to List (up to 200)' => __('Max Campaigns to List (up to 200)', 'fluent-crm'),
             'Max Execution Time' => __('Max Execution Time', 'fluent-crm'),
             'Maximum Campaigns to List (up to 200)' => __('Maximum Campaigns to List (up to 200)', 'fluent-crm'),
@@ -1873,9 +1838,7 @@ class TransStrings
             'On all' => __('On all', 'fluent-crm'),
             'Only CSV files are allowed.' => __('Only CSV files are allowed.', 'fluent-crm'),
             /* translators: %s is the number of days entered in the Time Range field */
-            'Only logs older than %s day will be deleted.' => __('Only logs older than %s day will be deleted.', 'fluent-crm'),
-            /* translators: %s is the number of days entered in the Time Range field */
-            'Only logs older than %s days will be deleted.' => __('Only logs older than %s days will be deleted.', 'fluent-crm'),
+            "Only logs older than %s day will be deleted.\x00Only logs older than %s days will be deleted." => _n_noop('Only logs older than %s day will be deleted.', 'Only logs older than %s days will be deleted.', 'fluent-crm'),
             'Only the pending contacts in this filter get the confirmation email. Everyone else is skipped.' => __('Only the pending contacts in this filter get the confirmation email. Everyone else is skipped.', 'fluent-crm'),
             /* translators: %s is the number of contacts selected on the current page */
             'Only this page (%s)' => __('Only this page (%s)', 'fluent-crm'),
@@ -2075,13 +2038,9 @@ class TransStrings
             'Read Previous Documentation' => __('Read Previous Documentation', 'fluent-crm'),
             'Read it on our website' => __('Read it on our website', 'fluent-crm'),
             /* translators: %s is the number of lists found in the uploaded CSV file */
-            'Ready to import %s list' => __('Ready to import %s list', 'fluent-crm'),
-            /* translators: %s is the number of lists found in the uploaded CSV file */
-            'Ready to import %s lists' => __('Ready to import %s lists', 'fluent-crm'),
+            "Ready to import %s list\x00Ready to import %s lists" => _n_noop('Ready to import %s list', 'Ready to import %s lists', 'fluent-crm'),
             /* translators: %s is the number of tags found in the uploaded CSV file */
-            'Ready to import %s tag' => __('Ready to import %s tag', 'fluent-crm'),
-            /* translators: %s is the number of tags found in the uploaded CSV file */
-            'Ready to import %s tags' => __('Ready to import %s tags', 'fluent-crm'),
+            "Ready to import %s tag\x00Ready to import %s tags" => _n_noop('Ready to import %s tag', 'Ready to import %s tags', 'fluent-crm'),
             'Reapply Sequence' => __('Reapply Sequence', 'fluent-crm'),
             'Reason' => __('Reason', 'fluent-crm'),
             'Rec_All_coSLs' => __('All contacts in the selected list', 'fluent-crm'),
@@ -2176,9 +2135,7 @@ class TransStrings
             'Revenue Report' => __('Revenue Report', 'fluent-crm'),
             'Revenue attributed to this campaign' => __('Revenue attributed to this campaign', 'fluent-crm'),
             /* translators: %s is the number of orders */
-            'Revenue from %s order attributed to this campaign' => __('Revenue from %s order attributed to this campaign', 'fluent-crm'),
-            /* translators: %s is the number of orders */
-            'Revenue from %s orders attributed to this campaign' => __('Revenue from %s orders attributed to this campaign', 'fluent-crm'),
+            "Revenue from %s order attributed to this campaign\x00Revenue from %s orders attributed to this campaign" => _n_noop('Revenue from %s order attributed to this campaign', 'Revenue from %s orders attributed to this campaign', 'fluent-crm'),
             'Revenue from this email campaign' => __('Revenue from this email campaign', 'fluent-crm'),
             'Review' => __('Review', 'fluent-crm'),
             'Review & Import' => __('Review & Import', 'fluent-crm'),
@@ -2221,6 +2178,7 @@ class TransStrings
             'Scheduled On' => __('Scheduled On', 'fluent-crm'),
             'Scheduled on:' => __('Scheduled on:', 'fluent-crm'),
             'Scheduled task' => __('Scheduled task', 'fluent-crm'),
+            'Scheduling' => __('Scheduling', 'fluent-crm'),
             'Scheduling Settings' => __('Scheduling Settings', 'fluent-crm'),
             'Search' => __('Search', 'fluent-crm'),
             'Search Results' => __('Search Results', 'fluent-crm'),
@@ -2375,9 +2333,7 @@ class TransStrings
             'Send emails if' => __('Send emails if', 'fluent-crm'),
             'Send the emails right now' => __('Send the emails right now', 'fluent-crm'),
             /* translators: %s is the number of selected contacts with pending status */
-            'Send to %s pending contact' => __('Send to %s pending contact', 'fluent-crm'),
-            /* translators: %s is the number of selected contacts with pending status */
-            'Send to %s pending contacts' => __('Send to %s pending contacts', 'fluent-crm'),
+            "Send to %s pending contact\x00Send to %s pending contacts" => _n_noop('Send to %s pending contact', 'Send to %s pending contacts', 'fluent-crm'),
             'Send to pending contacts' => __('Send to pending contacts', 'fluent-crm'),
             'Send_Email_Auto_Info' => __('Send emails automatically on the selected day and time. If you turn this off, emails stay as drafts so you can review and send them yourself.', 'fluent-crm'),
             'Send_Email_Daily_Weekly_Monthly' => __('Send emails daily, weekly or monthly as a newsletter, automatically based on your published content', 'fluent-crm'),
@@ -2476,6 +2432,7 @@ class TransStrings
             'Skip' => __('Skip', 'fluent-crm'),
             'Skip All' => __('Skip All', 'fluent-crm'),
             'Skip if already in CRM' => __('Skip if already in CRM', 'fluent-crm'),
+            'Skipped' => __('Skipped', 'fluent-crm'),
             'Skipped Carts' => __('Skipped Carts', 'fluent-crm'),
             'Slug' => __('Slug', 'fluent-crm'),
             'Slug (Optional)' => __('Slug (Optional)', 'fluent-crm'),
@@ -2571,6 +2528,7 @@ class TransStrings
             'Synced Pattern' => __('Synced Pattern', 'fluent-crm'),
             'Syncing...' => __('Syncing...', 'fluent-crm'),
             'System' => __('System', 'fluent-crm'),
+            'System Admin Tools' => __('System Admin Tools', 'fluent-crm'),
             'System Defined' => __('System Defined', 'fluent-crm'),
             'System Logs' => __('System Logs', 'fluent-crm'),
             'System logs and analytics data' => __('System logs and analytics data', 'fluent-crm'),
@@ -2752,6 +2710,8 @@ class TransStrings
             'Unsubscribed Contacts' => __('Unsubscribed Contacts', 'fluent-crm'),
             'Unsubscribes' => __('Unsubscribes', 'fluent-crm'),
             'Unsubscribes.instruction' => __('No one has unsubscribed from this campaign.', 'fluent-crm'),
+            /* translators: %s is the date and time the email template was created. */
+            'Untitled - Created at %s' => __('Untitled - Created at %s', 'fluent-crm'),
             'Untitled Pattern' => __('Untitled Pattern', 'fluent-crm'),
             'Untitled Segment' => __('Untitled Segment', 'fluent-crm'),
             /* translators: %s is the maximum number of pinned quick filter tabs */
@@ -2778,9 +2738,7 @@ class TransStrings
             'Updated At' => __('Updated At', 'fluent-crm'),
             'Updates & Support' => __('Updates & Support', 'fluent-crm'),
             /* translators: %s is the number of contact properties this action updates */
-            'Updating %s properties' => __('Updating %s properties', 'fluent-crm'),
-            /* translators: %s is the number of contact properties this action updates */
-            'Updating %s property' => __('Updating %s property', 'fluent-crm'),
+            "Updating %s property\x00Updating %s properties" => _n_noop('Updating %s property', 'Updating %s properties', 'fluent-crm'),
             'Updating...' => __('Updating...', 'fluent-crm'),
             'Upgrade to FluentCRM Pro' => __('Upgrade to FluentCRM Pro', 'fluent-crm'),
             'Upgrade to FluentCRM Pro to Get Incoming Webhooks' => __('Upgrade to FluentCRM Pro to Get Incoming Webhooks', 'fluent-crm'),
@@ -2876,8 +2834,6 @@ class TransStrings
             'Visual_Email_Builder_Alert' => __('Visual Email Builder is a Pro feature. Please upgrade to Pro to use this feature.', 'fluent-crm'),
             'WP-CLI' => __('WP-CLI', 'fluent-crm'),
             'WP_CLI_Help' => __('You can also use WP-CLI to sync the data if you have lots of customers.', 'fluent-crm'),
-            /* translators: %1$s is the wait amount, %2$s is the time unit (e.g. days, hours, minutes) */
-            'Wait %1$s %2$s' => __('Wait %1$s %2$s', 'fluent-crm'),
             /* translators: %s is a duration, e.g. 2 days */
             'Wait %s' => __('Wait %s', 'fluent-crm'),
             /* translators: %s is the key of the contact custom field that holds the wait date */
@@ -2886,6 +2842,7 @@ class TransStrings
             'Wait until %s' => __('Wait until %s', 'fluent-crm'),
             /* translators: %1$s is a list of weekdays separated by " / ", %2$s is the time of day */
             'Wait until the next %1$s at %2$s' => __('Wait until the next %1$s at %2$s', 'fluent-crm'),
+            'Waiting' => __('Waiting', 'fluent-crm'),
             'Waiting for contacts from your automations.' => __('Waiting for contacts from your automations.', 'fluent-crm'),
             'Want to discuss something with users like you?' => __('Want to discuss something with users like you?', 'fluent-crm'),
             'Warning' => __('Warning', 'fluent-crm'),
@@ -2963,9 +2920,7 @@ class TransStrings
             /* translators: %s is the license expiry date */
             'Your license expired on %s' => __('Your license expired on %s', 'fluent-crm'),
             /* translators: %s is the number of days until the license expires */
-            'Your license expires in %s day.' => __('Your license expires in %s day.', 'fluent-crm'),
-            /* translators: %s is the number of days until the license expires */
-            'Your license expires in %s days.' => __('Your license expires in %s days.', 'fluent-crm'),
+            "Your license expires in %s day.\x00Your license expires in %s days." => _n_noop('Your license expires in %s day.', 'Your license expires in %s days.', 'fluent-crm'),
             'Your license expires today.' => __('Your license expires today.', 'fluent-crm'),
             'Your license has expired.' => __('Your license has expired.', 'fluent-crm'),
             'Your smart link note' => __('Your smart link note', 'fluent-crm'),
@@ -3089,6 +3044,6 @@ class TransStrings
             'within the last (days)' => __('within the last (days)', 'fluent-crm'),
             '↑ ↓ to move, Enter to pick, Esc to close' => __('↑ ↓ to move, Enter to pick, Esc to close', 'fluent-crm'),
             '→' => __('→', 'fluent-crm'),
-        ];
+        ], 'fluent-crm');
     }
 }

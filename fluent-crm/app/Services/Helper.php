@@ -242,7 +242,11 @@ class Helper
     }
 
     /**
-     * Verify a smart URL signed hash (HMAC, or legacy bcrypt in older emails).
+     * Verify a smart URL signed hash.
+     *
+     * Only the HMAC counts. Emails sent before 3.0.0 carried wp_hash_password($emailHash), which has
+     * no secret: anyone who knows an email hash can compute one, so those signatures are refused.
+     * Their links still redirect and run the Smart Link actions; they just no longer auto-login.
      *
      * @param string $emailHash The campaign email hash.
      * @param string $signedHash The signed hash from the URL.
@@ -250,12 +254,7 @@ class Helper
      */
     public static function verifySmartUrlHash($emailHash, $signedHash)
     {
-        $expected = self::signSmartUrlHash($emailHash);
-        if (hash_equals($expected, $signedHash)) {
-            return true;
-        }
-
-        return wp_check_password($emailHash, $signedHash);
+        return is_string($signedHash) && hash_equals(self::signSmartUrlHash($emailHash), $signedHash);
     }
 
     public static function generateEmailHash($insertId = null)
@@ -1830,6 +1829,72 @@ class Helper
         return !$isConfirmed;
     }
 
+    /**
+     * Whether a registration proved that the new user owns the email they registered with.
+     *
+     * WooCommerce and similar forms log the registrant in at once, so the email alone proves nothing.
+     * Trusted: a FluentAuth signup (it emails a code first, or takes the address from a social
+     * provider), an account made by a user manager, WP-CLI or cron, where no visitor picks the email,
+     * and a browser that already clicked a link emailed to that address (hasSecureCookieForEmail()).
+     *
+     * The fluent_crm/registration_email_verified filter has the last word. A registration form that
+     * confirms the email before it creates or logs in the user returns true. A site where a plugin
+     * registers visitors in a cron job, with a password they chose, returns false for 'background'.
+     *
+     * @param \WP_User $user The user being registered.
+     * @return bool
+     */
+    public static function isRegistrationEmailProven($user)
+    {
+        if (self::getComplianceSettings()['verified_email_match'] === 'no') {
+            return true;
+        }
+
+        $source = '';
+        // FluentAuth fires this right before it creates a user, and only after its code or provider check.
+        if (did_action('fluent_auth/before_creating_user')) {
+            $source = 'fluent_auth';
+        } elseif (get_current_user_id() && (current_user_can('create_users') || current_user_can('edit_users'))) {
+            $source = 'user_manager';
+        } elseif (self::hasSecureCookieForEmail($user->user_email)) {
+            $source = 'email_cookie';
+        } elseif ((defined('WP_CLI') && WP_CLI) || wp_doing_cron()) {
+            $source = 'background';
+        }
+
+        /**
+         * Whether the registration that is running proved the new user owns their email.
+         *
+         * @param bool     $proven
+         * @param \WP_User $user
+         * @param string   $source What proved it: 'fluent_auth', 'user_manager', 'background', 'email_cookie' or ''.
+         * @since 3.3.6
+         */
+        return (bool)apply_filters('fluent_crm/registration_email_verified', (bool)$source, $user, $source);
+    }
+
+    /**
+     * Whether this browser holds the email-click cookie of the contact with this email.
+     *
+     * The fc_hash_secure value is the contact's secret. It is set only from a link emailed to the
+     * contact (a tracked click, double opt-in, unsubscribe or manage-subscription link), so a
+     * browser that holds it has read that inbox.
+     *
+     * @param string $email
+     * @return bool
+     */
+    public static function hasSecureCookieForEmail($email)
+    {
+        $hash = isset($_COOKIE['fc_hash_secure']) && is_string($_COOKIE['fc_hash_secure']) ? sanitize_text_field(wp_unslash($_COOKIE['fc_hash_secure'])) : '';
+        if (!$hash || !$email) {
+            return false;
+        }
+
+        $contact = FluentCrmApi('contacts')->getContactBySecureHash($hash);
+
+        return $contact && strtolower($contact->email) === strtolower($email);
+    }
+
     public static function isUserSyncEnabled()
     {
         static $result = null;
@@ -1957,7 +2022,8 @@ class Helper
             return true;
         }
 
-        return (bool)preg_match('/##crm\.manage_subscription_url##|##crm\.unsubscribe_url##|\{\{crm\.unsubscribe_html|\{\{crm\.manage_subscription_html|\{\{crm_global_email_footer\}\}/', $text);
+        // {{crm.unsubscribe_url}} and {{crm.manage_subscription_url}} resolve wherever the final smartcode parse runs (campaign, sequence, automation and double opt-in sends), with or without spaces inside the braces. Line breaks are not accepted: the send parser's match does not cross them.
+        return (bool)preg_match('/##crm\.manage_subscription_url##|##crm\.unsubscribe_url##|\{\{crm\.unsubscribe_html|\{\{crm\.manage_subscription_html|\{\{crm_global_email_footer\}\}|\{\{[ \t]*crm[ \t]*\.[ \t]*(?:unsubscribe_url|manage_subscription_url)[ \t]*\}\}/', $text);
     }
 
     public static function maybeDisableEmojiOnEmail()

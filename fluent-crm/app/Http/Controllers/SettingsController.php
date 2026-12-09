@@ -75,7 +75,7 @@ class SettingsController extends Controller
                 $emailFooter = Arr::get($setting, 'email_footer');
                 if (!Helper::hasComplianceText($emailFooter)) {
                     return $this->sendError([
-                        'message' => __('##crm.manage_subscription_url## or ##crm.unsubscribe_url## is required for compliance. Please include an unsubscribe or manage subscription link.', 'fluent-crm')
+                        'message' => __('##crm.manage_subscription_url##, ##crm.unsubscribe_url##, {{crm.manage_subscription_url}} or {{crm.unsubscribe_url}} is required for compliance. Please include an unsubscribe or manage subscription link.', 'fluent-crm')
                     ]);
                 }
             }

@@ -42,6 +42,20 @@ class Campaign extends Model
             ->update(array_merge(['status' => 'processing'], $extra));
     }
 
+    /**
+     * Save editor changes only while the stored campaign is still a draft.
+     * Scheduling may have claimed it since the editor read the row.
+     */
+    public function saveDraftChanges()
+    {
+        if ($this->status !== 'draft') {
+            return false;
+        }
+        $query = static::where('id', $this->id)->where('status', 'draft');
+        $changes = $this->getDirty();
+        return $changes ? (bool)$query->update($changes) : $query->exists();
+    }
+
     public static function boot()
     {
         parent::boot();

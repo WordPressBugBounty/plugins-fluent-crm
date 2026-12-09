@@ -5,18 +5,19 @@
  */
 
 /*
- * Note: Namespace will be added automatically. For example, if you use MyClass
- * as the controller name then it will become FluentCrm\App\Hooks\Handlers\MyClass.
+ * Register hooks with add_action() / add_filter() and a [$object, 'method'] callback.
+ * Handler classes live in FluentCrm\App\Hooks\Handlers.
  */
 
-$app->addFilter('fluent_crm/countries', 'CountryNames@get');
+add_filter('fluent_crm/countries', [new \FluentCrm\App\Hooks\Handlers\CountryNames(), 'get']);
 
 (new \FluentCrm\App\Hooks\Handlers\EmailDesignTemplates())->register();
 
-$app->addFilter('fluent_crm/purchase_history_woocommerce', 'PurchaseHistory@wooOrders', 10, 2);
-$app->addFilter('fluent_crm/purchase_history_edd', 'PurchaseHistory@eddOrders', 10, 2);
-$app->addFilter('fluent_crm/purchase_history_payform', 'PurchaseHistory@payformSubmissions', 10, 2);
-$app->addFilter('fluent_crm/purchase_history_pmpro', 'PurchaseHistory@pmproOrders', 10, 2);
+$purchaseHistory = new \FluentCrm\App\Hooks\Handlers\PurchaseHistory();
+add_filter('fluent_crm/purchase_history_woocommerce', [$purchaseHistory, 'wooOrders'], 10, 2);
+add_filter('fluent_crm/purchase_history_edd', [$purchaseHistory, 'eddOrders'], 10, 2);
+add_filter('fluent_crm/purchase_history_payform', [$purchaseHistory, 'payformSubmissions'], 10, 2);
+add_filter('fluent_crm/purchase_history_pmpro', [$purchaseHistory, 'pmproOrders'], 10, 2);
 
 // Fluent Forms Integration
 (new \FluentCrm\App\Hooks\Handlers\FormSubmissions())->register();
@@ -37,7 +38,7 @@ add_filter('fluent_crm/parse_contact_note_text', function ($text, $subscriber) {
     return \FluentCrm\App\Services\Libs\Parser\Parser::parse($text, $subscriber, 'private');
 }, 10, 2);
 
-$app->addFilter('fluent_crm/parse_extended_crm_text', function ($text, $subscriber, $level = 'private') {
+add_filter('fluent_crm/parse_extended_crm_text', function ($text, $subscriber, $level = 'private') {
     if (!$subscriber) {
         return $text;
     }
@@ -45,14 +46,9 @@ $app->addFilter('fluent_crm/parse_extended_crm_text', function ($text, $subscrib
     return \FluentCrm\App\Services\Libs\Parser\Parser::parseCrmValue($text, $subscriber, $level);
 }, 10, 3);
 
-$app->addFilter('comment_form_submit_field', 'AutoSubscribeHandler@addSubscribeCheckbox', 10, 1);
-$app->addFilter('wp_privacy_personal_data_exporters', 'Cleanup@attachCrmExporter');
 
 
-$app->addFilter('wp_privacy_personal_data_exporters', 'Cleanup@attachCrmExporter');
-$app->addFilter('fluent_crm/block_editor_unregister_all_patterns', 'FluentBlockPatternHandler@shouldUnregisterAllPatterns', 10, 3);
-$app->addFilter('fluent_crm/block_editor_custom_pattern_categories', 'FluentBlockPatternHandler@addCustomPatternCategories', 10, 1);
-$app->addFilter('fluent_crm/block_editor_custom_patterns', 'FluentBlockPatternHandler@addCustomPatterns', 10, 1);
+(new \FluentCrm\App\Hooks\Handlers\FluentBlockPatternHandler())->register();
 
 /*
  * deprecated Hooks
@@ -68,27 +64,27 @@ add_filter('fluentcrm_parse_campaign_email_text', function ($text, $subscriber) 
     return \FluentCrm\App\Services\Libs\Parser\Parser::parse($text, $subscriber);
 }, 10, 2);
 
-$app->addFilter('fluentcrm_email-design-template-plain', function ($emailBody, $templateData, $campaign) {
+add_filter('fluentcrm_email-design-template-plain', function ($emailBody, $templateData, $campaign) {
     _deprecated_hook('fluentcrm_email-design-template-plain', '2.6.6', 'fluent_crm/email-design-template-plain', 'Use fluent_crm/email-design-template-plain filter hook instead');
     return (new \FluentCrm\App\Hooks\Handlers\EmailDesignTemplates())->addPlainTemplate($emailBody, $templateData, $campaign);
 }, 10, 3);
 
-$app->addFilter('fluentcrm_email-design-template-simple', function ($emailBody, $templateData, $campaign) {
+add_filter('fluentcrm_email-design-template-simple', function ($emailBody, $templateData, $campaign) {
     _deprecated_hook('fluentcrm_email-design-template-simple', '2.6.6', 'fluent_crm/email-design-template-simple', 'Use fluent_crm/email-design-template-simple filter hook instead');
     return (new \FluentCrm\App\Hooks\Handlers\EmailDesignTemplates())->addSimpleTemplate($emailBody, $templateData, $campaign);
 }, 10, 3);
 
-$app->addFilter('fluentcrm_email-design-template-classic', function ($emailBody, $templateData, $campaign) {
+add_filter('fluentcrm_email-design-template-classic', function ($emailBody, $templateData, $campaign) {
     _deprecated_hook('fluentcrm_email-design-template-classic', '2.6.6', 'fluent_crm/email-design-template-classic', 'Use fluent_crm/email-design-template-classic filter hook instead');
     return (new \FluentCrm\App\Hooks\Handlers\EmailDesignTemplates())->addClassicTemplate($emailBody, $templateData, $campaign);
 }, 10, 3);
 
-$app->addFilter('fluentcrm_email-design-template-raw_classic', function ($emailBody, $templateData, $campaign) {
+add_filter('fluentcrm_email-design-template-raw_classic', function ($emailBody, $templateData, $campaign) {
     _deprecated_hook('fluentcrm_email-design-template-raw_classic', '2.6.6', 'fluent_crm/email-design-template-raw_classic', 'Use fluent_crm/email-design-template-raw_classic filter hook instead');
     return (new \FluentCrm\App\Hooks\Handlers\EmailDesignTemplates())->addRawClassicTemplate($emailBody, $templateData, $campaign);
 }, 10, 3);
 
-$app->addFilter('fluentcrm_email-design-template-web_preview', function ($emailBody, $templateData, $campaign) {
+add_filter('fluentcrm_email-design-template-web_preview', function ($emailBody, $templateData, $campaign) {
     _deprecated_hook('fluentcrm_email-design-template-web_preview', '2.6.6', 'fluent_crm/email-design-template-web_preview', 'Use fluent_crm/email-design-template-web_preview filter hook instead');
     return (new \FluentCrm\App\Hooks\Handlers\EmailDesignTemplates())->addWebPreviewTemplate($emailBody, $templateData, $campaign);
 }, 10, 3);

@@ -75,9 +75,20 @@ class UrlStores extends Model
         return $slug;
     }
 
+    /**
+     * The stored URL for a short slug, matched with exact case. Runs on every tracked link click.
+     *
+     * `short = %s` finds the row through the `short` index (case-insensitive collation), then
+     * `BINARY short = %s` keeps the exact-case rule on that row. BINARY on its own would stop
+     * MySQL from using the index and scan the table backward from the newest row, so a click on
+     * an older link read every newer row.
+     *
+     * @param string $short
+     * @return object|null fc_url_stores row
+     */
     public static function getRowByShort($short)
     {
         global $wpdb;
-        return $wpdb->get_row($wpdb->prepare("SELECT * FROM " . $wpdb->prefix . "fc_url_stores WHERE BINARY `short` = %s ORDER BY `id` DESC LIMIT 1", $short));
+        return $wpdb->get_row($wpdb->prepare("SELECT * FROM " . $wpdb->prefix . "fc_url_stores WHERE `short` = %s AND BINARY `short` = %s ORDER BY `id` DESC LIMIT 1", $short, $short));
     }
 }

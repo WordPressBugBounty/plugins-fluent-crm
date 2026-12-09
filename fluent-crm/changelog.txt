@@ -1,0 +1,177 @@
+== Changelog ==
+
+= 2.9.40 (Date: January 22, 2025) =
+New: Quick Search in Automation Actions, Benchmarks, Goals
+New: MemberPress Subscriptions Widget
+New: Export/Import Email Campaign
+New: Export/Import Email Campaign Contacts
+New: Brevo (ex Sendinblue) Bounce Handler
+New: Support for Polish Characters in slug (Tags/Lists)
+Improvement: Contact filtering options: Never Clicked/Opened
+Improvement: Quick preview added in email templates
+Improvement: Post Image Type for Latest Post block
+Improvement: Current date in Update Contact Property action in Automation
+Improvement: WooCommerce Product Image Styling (order_items_table)
+Improvement: Back Button for Campaign Archives
+Improvement: Restart section added in ‘Remove From List’ Trigger
+Improvement: Added 'Check All' option contact exporter
+Improvement: More Filters in email campaign archive
+Improvement: Added ‘Select All’ tag/list option while importing contacts
+Improvement: UI Improvements (Automation Label Color)
+Improvement: Smoother One-click Unsubscribe
+Improvement: Coupon systems support for multi-vendor/extensions along with woocommerce
+Improvement: Added Gravatar & Fallback Compliance for Contact Avatar
+Fixed: Spammed/Complained Status Issue in Bounce Handler
+Fixed: Theme colors not displaying in Emails
+Fixed: Pagination for recurring campaign emails
+Fixed: Sync WooCommerce order (trashed order issue)
+
+
+= 2.9.31 (Date: December 27, 2024) =
+New: Added Email Preview in Campaigns
+Improvement: AB Cart item table responsive
+Improvement: User delete option sync between compliance settings and general settings
+Improvement: Replaced google fonts with Bunny
+Fixed: AB Cart Recovered Revenue issue
+Fixed: Campaigns revenue report issue
+Fixed: Latest Post Block random sort issue
+Fixed: Table alignment issue in blocks
+Fixed: Number values in the 'Text' custom field misinterpreted as date issue.
+Fixed: Variable button size not working in block editor
+Fixed: MailChimp Migration import limitations
+Fixed: Theme & default color issue in editor
+Other Improvements & Bug Fixes
+
+
+= 2.9.30 (Date: December 09, 2024) =
+New: Labels in Automations & Campaign
+New: WordPress date format support in Custom Field
+New: Test Outgoing Webhook functionality
+Improvement: UI enhancements for Lists & Tags popover
+Improvement: Corrected date handling
+Improvement: Auto-Mapping CSV Fields with Custom Fields
+Improvement: Better SQL Queries
+Improvement: Users now searchable in manager settings
+Fixed: Default link color issue while editing the email template
+Fixed: Default values not working for Smartcode (manage_subscription_html, unsubscribe_html)
+Fixed: Ordering in Dashboard Chart
+Fixed: Campaign Revenue Report issues
+Fixed: URL decode issue in A/B Testing for Campaigns
+Fixed: Some Deprecation Warnings
+Other Improvements & Bug Fixes
+
+= 2.9.25 (Date: October 16, 2024) =
+- New: Export/Import Recurring Campaign
+- New: Smart Code support in Custom Email Address field
+- New: Customer Profile button for EDD
+- New: Added internal description to the funnels page
+- Improvement: Product Image  & Currency Added in Ab Cart Details/Email
+- Improvement: Multiline Custom Field
+- Improvement: UX in Latest Post Block
+- Improvement: Added tax row in Abandoned Cart
+- Improvement: Abandoned Cart Details Mobile Responsiveness
+- Improvement: Sorting Option in Purchase History in Contact for Woo/EDD
+- Improvement: Changing product now possible from block sidebar
+- Fixed: URL encoding Issue
+- Fixed: Automation Wait Delay Issue
+- Fixed: Dashboard Chat Dates Order
+- Fixed: Email Editor LetterCase
+- Fixed: Company Custom Field CSV Import Issue
+- Fixed: Company Custom Field Issue while creating
+- Fixed: Smart Code wp.url Issue
+- Fixed: Ab Cart Smart Code Issue
+- Fixed: MemberPress Contact Import Issue
+- Other Improvements & Bug Fixes
+
+= 2.9.24 (Date: August 20, 2024) =
+- Hotfix: Compatibility issues fixed for Email Editor with some woo addons
+
+= 2.9.23 (Date: August 19, 2024) =
+- Added Custom Field or Date of Birth on Wait Time in Automation
+- Added WooCommerce Variation Product on Advanced Filter and Automation Conditions
+- Added keyboard ⌘ (or ctr) + s to save emails and automations
+- Added Links Report for Individual Contacts
+- Fixed: Dynamic Segment Contact Count Issue
+- Fixed: WooCommerce Revenue Report Issue fixed on Contact Profile
+- Added contact.company.* smartcodes
+- Added SMTP2GO Bounce Handler
+- Improvement on Email Builder
+
+= 2.9.22 (Date: August 14, 2024) =
+- Hotfix:  Lodash & _ conflict issue for Email Editor
+
+= 2.9.21 (Date: August 13, 2024) =
+- Fixed email builder conflict issues
+- Fixed Duplicate Cron Jobs issues
+
+= 2.9.2 (Date: August 12, 2024) =
+- New: Built-in Automation Templates
+- New: FluentSMTP logs to the Emails Section of Profile
+- New: Email Filter to the Emails Section of Profile
+- Fixed: Email Editor Issue
+- Fixed: ActiveCampaign Import Contacts Issue
+- Fixed: Event Tracking Fetch Issue
+- Fixed: Sending Double opt-in Email
+- Fixed: Webhook Issue
+- Fixed: Automation Twice Run Issue
+- Improvement: UI of the Custom Fields
+- Other Improvements & Bug Fixes
+
+= 2.9.0 (Date: May 29, 2024) =
+- New: Custom Fields on Company Module
+- New: Bricks Builder Conditional Elements Integration
+- New: All Automations Activity Feed
+- New: Create Tags on the fly from the contact profile
+- CSV Import Improvement
+- Contact Bulk Actions Update - Now you can select all the contacts from the filter
+- Improvement: Improved FluentCRM PHP API for Contacts
+- Improvement: Improved FluentCRM REST API for Contacts
+- Fixed: Thrive Suites Integration Issue Fixed
+- Fixed: PHP 8.x Compatibility Issue Fixed for CSV import
+
+= 2.8.45 (Date: Mar 01, 2024) =
+- New: WooCommerce Subscription Expiration Trigger
+- New: WP User Role Based Segmentation for Advanced Filters
+- New: BuddyBoss / BuddyPress Tags for Invites and Group Membership
+- Performance: Improved Email Sending Database Queries
+- Fix: WooCommerce Address Field Syncing Issue Fixed
+- Fix: LearnDash Course SmartCode Issue Fixed
+- Elementor Form Integration Improvement
+- Security Improvement: Company Logo Auto Fetching File-Type Check Added
+
+= 2.8.44 (Date: Feb 06, 2024) =
+- Improved Action Scheduler for Email Sending
+- Added Campaign Email Shareable Link
+- New Smart Codes - WP User
+- Improved Contact Profile API
+- Bug Fixes and Improvements
+- Improved Data Clean-Up Tool
+
+= 2.8.43 (Date: Jan 30, 2024) =
+- Improved WooCommerce Orders History and Sync
+- Email Campaign Analytics Improvement
+- Fixed Template Import issue
+- Auto Login Option with Smart Links (Pro)
+- Add All Post Type for Recurring Campaigns Conditions (Pro)
+
+= 2.8.42 (Date: Jan 28, 2024) =
+* Support For WooCommerce HPOS Integration
+* Fixed Customer's Order History Issues
+* Improve Litespeed Cache Compatibility
+
+= 2.8.41 (Date: Jan 27, 2024) =
+* Add Compatibility support for Old Format Manage Subscription & Unsubscribe URLs
+* Fixed Email Templating Previews
+* Reset Managed Contact Hash on Contact Password Update
+
+= 2.8.40 (Date: Jan 26, 2024) =
+* Multi Threader Email - Send Emails faster
+* Custom Contacts Fields Grouping
+* Event Tracking for contacts
+* Latest Post Block improvement
+* One-click List-Unsubscription Header
+* System Logs for debugging
+* Scheduled Jobs improvement
+* Added Postal Server support for Email Bounce Handling
+* Webview for Email Campaigns improvements and privacy improvements
+* Other Improvements & Bug Fixes

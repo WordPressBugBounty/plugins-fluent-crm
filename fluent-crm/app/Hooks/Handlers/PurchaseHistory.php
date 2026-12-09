@@ -668,6 +668,12 @@ class PurchaseHistory
         }
 
         if (!$subscriber->user_id || $subscriber->user_id != $customer->ID) {
+            // A user who has not proved the contact's email does not own it: no link, and no orders of theirs.
+            $user = get_user_by('ID', $customer->ID);
+            if (!$user || strtolower($user->user_email) !== strtolower($subscriber->email) || !Helper::isUserEmailVerified($user)) {
+                return false;
+            }
+
             $subscriber->user_id = $customer->ID;
             $subscriber->save();
         }

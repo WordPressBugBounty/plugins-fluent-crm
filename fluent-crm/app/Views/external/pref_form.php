@@ -1,3 +1,4 @@
+<?php defined('ABSPATH') || exit; ?>
 <div class="fc_pref_form_wrap">
     <form method="POST" id="fc_pref_form" class="fc_public_form fc_contact_data_form">
         <?php wp_nonce_field( 'fluent_crm_account_form_fields', '_fc_nonce' ); ?>
